@@ -1,5 +1,7 @@
 # WWC – World Wide Company
 
+[![Licence : AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue.svg)](LICENSE)
+
 **Jeu de simulation d'entreprise** pour l'enseignement, joué en classe et en équipes.
 Chaque équipe dirige une petite **agence web** : elle répond à des appels d'offres, recrute,
 s'équipe, réalise des projets et suit ses comptes (compte de résultat, bilan, trésorerie)
@@ -293,7 +295,36 @@ Résumé de la mise en production (Apache sur Debian) :
 
 ## Crédits et licence
 
+### Crédits
+
 - Projet d'origine : **WWC** de David Annebicque ([Dannebicque/wwc](https://github.com/Dannebicque/wwc)).
-- Bannière 3D : projet Unity **wwc3d**. Les modèles 3D proviennent du pack *POLYGON Office* (Synty
-  Studios) et ne sont inclus que sous forme compilée.
-- Aucune licence n'est encore attachée à ce dépôt : tous droits réservés à leurs auteurs.
+- Version 2027 : reprise, correctifs et nouvelles fonctionnalités décrites dans ce README.
+- Bannière 3D : projet Unity **wwc3d**.
+
+### Licence
+
+WWC est un **logiciel libre**, distribué sous la licence
+**[GNU Affero General Public License v3.0 ou ultérieure](LICENSE)** (AGPL-3.0-or-later).
+
+En résumé (seul le [texte de la licence](LICENSE) fait foi) :
+
+- vous pouvez **utiliser** le jeu, y compris en classe ou dans un autre établissement ;
+- vous pouvez **étudier** et **modifier** le code ;
+- vous pouvez **redistribuer** le jeu, modifié ou non, sous la même licence ;
+- si vous **mettez en ligne une version modifiée** (par exemple sur le serveur de votre
+  établissement), vous devez en **publier le code source** pour ses utilisateurs : c'est ce qui
+  distingue l'AGPL de la GPL et garantit que les améliorations restent partagées ;
+- le logiciel est fourni **sans aucune garantie**.
+
+### Éléments sous une autre licence
+
+La licence AGPL ne s'applique pas aux éléments de tiers suivants, qui restent soumis à leur propre
+licence :
+
+| Élément | Emplacement | Licence |
+|---|---|---|
+| Modèles 3D *POLYGON Office* (Synty Studios), inclus sous forme compilée | `public/banniere/Build/` | Licence commerciale Synty Studios : ils ne peuvent pas être extraits ni réutilisés hors de ce jeu |
+| Polices d'icônes Font Awesome, Material Design Iconic Font, Glyphicons | `assets/fonts/` | SIL OFL 1.1 et MIT (voir `assets/fonts/LICENSE.txt`) |
+| Dépendances PHP et JavaScript | installées par Composer et Yarn | Licences respectives de chaque paquet |
+
+Les documents des offres (`public/documents/`) ne font pas partie du dépôt.
