@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WWC3D</title>
+    <style>
+        /* La bannière occupe toute la place de son cadre (iframe de la page joueur ou fenêtre de test) */
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1d2b36; }
+        #unity-canvas { display: block; width: 100%; height: 100%; }
+        #chargement {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 10px;
+            color: #e8eef2; font: 14px sans-serif;
+        }
+        #barre { width: 40%; max-width: 260px; height: 6px; background: rgba(255,255,255,.2); border-radius: 3px; overflow: hidden; }
+        #progression { width: 0; height: 100%; background: #5bc0de; transition: width .2s; }
+        /* Aide aux commandes de la caméra : affichée au chargement puis estompée, réaffichée au survol du coin */
+        #aide-camera {
+            position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 4px;
+            background: rgba(0, 0, 0, .55); color: #fff; font: 12px sans-serif;
+            pointer-events: none; transition: opacity .8s; opacity: 0;
+        }
+        #aide-camera.visible { opacity: 1; }
+    </style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="aide-camera"></div>
+<div id="chargement">
+    <div>Chargement de l'agence…</div>
+    <div id="barre"><div id="progression"></div></div>
+</div>
+<script src="Build/banniere.loader.js"></script>
+<script>
+    var config = {
+        dataUrl: "Build/banniere.data.unityweb",
+        frameworkUrl: "Build/banniere.framework.js.unityweb",
+        codeUrl: "Build/banniere.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "ThreeLittleMages",
+        productName: "WWC3D",
+        productVersion: "0.1",
+        // Résolution limitée : bannière légère pour les PC des salles
+        devicePixelRatio: 1
+    };
+
+    createUnityInstance(document.querySelector("#unity-canvas"), config, function (p) {
+        document.getElementById("progression").style.width = (100 * p) + "%";
+    }).then(function (instance) {
+        document.getElementById("chargement").remove();
+        montrerAide(6000);
+        // Accessible depuis la page WWC qui affiche la bannière (même site)
+        window.unityInstance = instance;
+    }).catch(function (message) {
+        document.getElementById("chargement").textContent = "La bannière n'a pas pu démarrer : " + message;
+    });
+
+    // Commandes de la caméra : la molette zoome dans la bannière au lieu de faire défiler la page,
+    // et le clic droit sert à se déplacer (pas de menu contextuel)
+    var canvas = document.getElementById("unity-canvas");
+    canvas.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+    canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    // Focus clavier au clic : la touche Maj (Maj + glisser = se déplacer) est alors bien reçue
+    canvas.addEventListener("mousedown", function () { canvas.focus(); });
+    // Double-clic du navigateur : recentrer (fiable même pour un double-clic très rapide)
+    canvas.addEventListener("dblclick", function () {
+        if (window.unityInstance) {
+            window.unityInstance.SendMessage("Main Camera", "RecentrerVue");
+        }
+    });
+
+    var tactile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var aide = document.getElementById("aide-camera");
+    aide.textContent = tactile
+        ? "1 doigt : tourner · 2 doigts : zoomer et se déplacer"
+        : "Glisser : tourner · Clic droit : se déplacer · Molette : zoom · Double-clic : recentrer";
+    var minuterieAide;
+    function montrerAide(duree) {
+        aide.classList.add("visible");
+        clearTimeout(minuterieAide);
+        minuterieAide = setTimeout(function () { aide.classList.remove("visible"); }, duree);
+    }
+    // Réafficher l'aide quand la souris entre dans la bannière
+    canvas.addEventListener("mouseenter", function () { montrerAide(3000); });
+
+    // La page WWC demande une relecture des données (changement d'étape annoncé en temps réel)
+    window.addEventListener("message", function (event) {
+        if (event.origin !== window.location.origin || !event.data || event.data.type !== "wwc-rafraichir") {
+            return;
+        }
+        if (window.unityInstance) {
+            window.unityInstance.SendMessage("GameManager", "Refresh");
+        }
+    });
+</script>
+</body>
+</html>
