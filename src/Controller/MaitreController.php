@@ -27,6 +27,7 @@ use App\Repository\RecurrenteRoleRepository;
 use App\Repository\RoleRepository;
 use App\Repository\SurfaceRepository;
 use App\Repository\UtiliserRoleRepository;
+use App\Service\AnalysePropositions;
 use App\Service\GestionPhases;
 use App\Service\HistoriquePartie;
 use Doctrine\ORM\EntityManagerInterface;
@@ -260,66 +261,25 @@ class MaitreController extends AbstractMaitreController
     public function phase2a(
         OffreRepository $offresRepository,
         PropositionRepository $propositionsRepository,
-        CritereRepository $criteresRepository,
         RoleRepository $rolesRepository,
         NecessiterRoleRepository $necessiterRolesRepository,
-        UtiliserRoleRepository $utiliserRolesRepository
+        AnalysePropositions $analysePropositions
     ): \Symfony\Component\HttpFoundation\Response {
+        $gameId = $this->gameActif->getId();
 
-        $offres = $offresRepository->findBy(['game' => $this->gameActif->getId(), 'visible' => 1]);
-        $propositions = $propositionsRepository->getPropositionsPeriode($this->gameActif->getId(),
-            $this->gameActif->getPeriode());
-        $criteres = $criteresRepository->findBy(['game' => $this->gameActif->getId()]);
-        $roles = $rolesRepository->findBy(['game' => $this->gameActif->getId()]);
-
-        $necessite = $necessiterRolesRepository->findGame($this->gameActif->getId());
-        $affecte = $utiliserRolesRepository->findGame($this->gameActif->getId());
-        // besoin par offre
-        $tnecessiter = [];
-        $toffres = [];
-        /** @var Offre $offre */
-        foreach ($offres as $offre) {
-            $toffres[$offre->getId()] = [];
-            foreach ($this->equipes as $equipe) {
-                $toffres[$offre->getId()][$equipe->getId()] = [];
-            }
-        }
-
-
-        /** @var Proposition $proposition */
-        foreach ($propositions as $proposition) {
-            $toffres[$proposition->getOffre()->getId()][$proposition->getEquipe()->getId()] = $proposition;
-            $tnecessiter[$proposition->getId()] = [];
-            /** @var Role $role */
-            foreach ($roles as $role) {
-                $tnecessiter[$proposition->getId()][$role->getId()]['offre'] = 0;
-                /** @var Equipe $e */
-                foreach ($this->equipes as $e) {
-                    $tnecessiter[$proposition->getId()][$role->getId()][$e->getId()] = 0;
-                }
-            }
-        }
-
-        $tnecessiterReel = [];
-        /** @var NecessiterRole $n */
-        foreach ($necessite as $n) {
-            $tnecessiterReel[$n->getOffre()->getId()][$n->getRole()->getId()] = $n->getNb();
-        }
-
-        // proposition des equipes
-        /** @var UtiliserRole $n */
-        foreach ($affecte as $n) {
-            $tnecessiter[$n->getProposition()->getId()][$n->getRole()->getId()][$n->getProposition()->getEquipe()->getId()] = $n->getNbestime();
-        }
+        // Pour chaque offre : propositions classées par prix, fourchette, coût de production
+        $analyse = $analysePropositions->analyser(
+            $this->gameActif,
+            $offresRepository->findBy(['game' => $gameId, 'visible' => 1]),
+            $propositionsRepository->getPropositionsPeriode($gameId, $this->gameActif->getPeriode()),
+            $rolesRepository->findBy(['game' => $gameId]),
+            $necessiterRolesRepository->findGame($gameId)
+        );
 
         return $this->render('maitre/phase2a.html.twig', [
-            'equipes'       => $this->equipes,
-            'offres'        => $offres,
-            'criteres'      => $criteres,
-            'roles'         => $roles,
-            'necessiter'    => $tnecessiter,
-            'necessiterRel' => $tnecessiterReel,
-            'toffres'       => $toffres
+            'analyse' => $analyse,
+            'roles' => $rolesRepository->findBy(['game' => $gameId]),
+            'seuilTresAuDessus' => AnalysePropositions::SEUIL_TRES_AU_DESSUS,
         ]);
     }
 

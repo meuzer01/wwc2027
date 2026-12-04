@@ -133,20 +133,39 @@ socket.on('setAffectationGenerale', function(data) {
 })
 
 
-//accepte ou refuse les propositions des équipes (étape 2A)
-$(document).on('click', '.valideproposition', function () {
-  let $obj = $(this)
-  let proposition = $(this).data('proposition')
+// Étape 2A : attribuer ou refuser un projet à une équipe (enregistré immédiatement)
+function afficherDecision ($groupe, valeur) {
+  $groupe.find('label').each(function () {
+    const v = $(this).find('input').val()
+    const actif = v === valeur
+    if (v === 'V') {
+      $(this).toggleClass('btn-success', actif).toggleClass('btn-outline-success bg-white', !actif)
+    } else {
+      $(this).toggleClass('btn-danger', actif).toggleClass('btn-outline-danger bg-white', !actif)
+    }
+  })
+}
+
+$(document).on('change', '.valideproposition', function () {
+  const $input = $(this)
+  const $groupe = $input.closest('.groupe-decision')
+  const $etat = $groupe.siblings('.etat-enregistrement')
+  const valeur = $input.val()
+  afficherDecision($groupe, valeur)
+  $etat.removeClass('text-danger').addClass('text-muted').text('…')
 
   $.ajax({
     method: 'POST',
     data: {
-      proposition: proposition,
-      decision: $(this).val()
+      proposition: $input.data('proposition'),
+      decision: valeur
     },
     url: Routing.generate('api_maitre_decison'),
-    success: function (data) {
-
+    success: function () {
+      $etat.text('✓ enregistré')
+    },
+    error: function () {
+      $etat.removeClass('text-muted').addClass('text-danger').text('erreur : non enregistré')
     }
   })
 })
