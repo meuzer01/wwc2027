@@ -1,0 +1,66 @@
+{
+  "equipe": "Agence de démonstration",
+  "periode": 3,
+  "mois": "Mars",
+  "etape": "2b",
+  "pause": false,
+  "fin": 1700000900,
+  "maintenant": 1700000000,
+  "tresorerie": 9000,
+  "ca": 21000,
+  "resultat": 2400,
+  "historiqueCa": [
+    0,
+    9500,
+    21000
+  ],
+  "historiqueResultat": [
+    0,
+    -1800,
+    2400
+  ],
+  "projets": [
+    {
+      "client": "Transports Dumouquet",
+      "avancement": 1,
+      "livre": true,
+      "enRetard": false,
+      "moisFin": 2
+    },
+    {
+      "client": "La pédale douce",
+      "avancement": 0.95,
+      "livre": false,
+      "enRetard": false,
+      "moisFin": 3
+    },
+    {
+      "client": "Musée de la poupée",
+      "avancement": 1,
+      "livre": false,
+      "enRetard": false,
+      "moisFin": 3
+    },
+    {
+      "client": "Agence Calypso",
+      "avancement": 0.6,
+      "livre": false,
+      "enRetard": false,
+      "moisFin": 4
+    },
+    {
+      "client": "Huile d'olive Olivia",
+      "avancement": 0.3,
+      "livre": false,
+      "enRetard": false,
+      "moisFin": 5
+    }
+  ],
+  "medailles": [
+    {
+      "cle": "ca",
+      "nom": "Plus gros chiffre d'affaires",
+      "periode": 2
+    }
+  ]
+}

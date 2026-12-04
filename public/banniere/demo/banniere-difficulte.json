@@ -1,0 +1,20 @@
+{
+    "equipe": "Agence de démonstration",
+    "periode": 4,
+    "mois": "Avril",
+    "etape": "3",
+    "pause": false,
+    "fin": 0,
+    "maintenant": 0,
+    "tresorerie": -6400,
+    "ca": 12000,
+    "resultat": -9300,
+    "historiqueCa": [0, 4000, 8000, 12000],
+    "historiqueResultat": [0, -2500, -5100, -9300],
+    "projets": [
+        {"client": "Garage du virage", "avancement": 0.3, "livre": false, "enRetard": true, "moisFin": 4},
+        {"client": "Le 666", "avancement": 0.1, "livre": false, "enRetard": false, "moisFin": 5},
+        {"client": "Magazine Trek", "avancement": 1, "livre": true, "enRetard": false, "moisFin": 2}
+    ],
+    "medailles": []
+}

@@ -22,11 +22,19 @@
             pointer-events: none; transition: opacity .8s; opacity: 0;
         }
         #aide-camera.visible { opacity: 1; }
+        /* Visite guidée du décor (trésorerie, projets, trophées, salle de réunion) */
+        #visite {
+            position: absolute; right: 8px; top: 8px; display: none;
+            padding: 4px 10px; border: 0; border-radius: 4px; cursor: pointer;
+            background: rgba(0, 0, 0, .55); color: #fff; font: 12px sans-serif;
+        }
+        #visite:hover, #visite:focus-visible { background: rgba(0, 0, 0, .8); }
     </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="aide-camera"></div>
+<button id="visite" type="button" title="Faire le tour de l'agence">Visite guidée</button>
 <div id="chargement">
     <div>Chargement de l'agence…</div>
     <div id="barre"><div id="progression"></div></div>
@@ -50,6 +58,7 @@
     }).then(function (instance) {
         document.getElementById("chargement").remove();
         montrerAide(6000);
+        document.getElementById("visite").style.display = "block";
         // Accessible depuis la page WWC qui affiche la bannière (même site)
         window.unityInstance = instance;
     }).catch(function (message) {
@@ -68,6 +77,13 @@
         if (window.unityInstance) {
             window.unityInstance.SendMessage("Main Camera", "RecentrerVue");
         }
+    });
+
+    document.getElementById("visite").addEventListener("click", function () {
+        if (window.unityInstance) {
+            window.unityInstance.SendMessage("GameManager", "VisiteGuidee");
+        }
+        canvas.focus();
     });
 
     var tactile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;

@@ -206,6 +206,24 @@ class ApiController extends AbstractController
      *
      * @return JsonResponse
      */
+    /**
+     * Données de la bannière 3D de l'équipe connectée (voir App\Service\DonneesBanniere).
+     */
+    #[Route(path: '/donnees-banniere', name: 'api_donnees_banniere', methods: ['GET'])]
+    public function apiBanniere(EquipeRepository $equipeRepository, \App\Service\DonneesBanniere $donneesBanniere): JsonResponse
+    {
+        $equipeId = $this->session->getSession()->get('equipe');
+        $equipe = $equipeId === null ? null : $equipeRepository->find($equipeId);
+        if ($equipe === null) {
+            return $this->json(['erreur' => 'Aucune équipe en session.'], 404);
+        }
+
+        return $this->json($donneesBanniere->pour($equipe));
+    }
+
+    /**
+     * @return JsonResponse
+     */
     #[Route(path: '/etat', name: 'api_etat', options: ['expose' => true])]
     public function apiEtat(EquipeRepository $equipeRepository, MyEquipe $seq): ?JsonResponse
     {
