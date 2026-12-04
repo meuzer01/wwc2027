@@ -300,22 +300,30 @@ class ApiPostController extends AbstractController
     {
         $game = $gameRepository->find($this->session->getSession()->get('game'));
         if ($game !== null) {
-            $game->setTimenext($request->request->get('heure'));
-
             $etape = (string) $request->request->get('etape');
             if (!in_array($etape, ['1a', '1b', '2a', '2b', '3'], true)) {
                 return $this->json('etape invalide', 400);
             }
+
+            // Durée de la nouvelle phase en minutes (15 par défaut), bornée entre 1 et 240
+            $duree = (int) $request->request->get('duree', 15);
+            $duree = max(1, min(240, $duree));
+            $game->demarrerPhase($duree);
+
             $game->setPhase($etape);
-            if ($etape === '1a' ) {
+            // Nouveau mois seulement en avançant vers 1A, pas en revenant en arrière (bouton Précédent)
+            if ($etape === '1a' && !$request->request->getBoolean('retour')) {
                 $game->incPeriode();
             }
-
 
             $this->entityManager->persist($game);
             $this->entityManager->flush();
 
-            return $this->json($game->getTimenext(), 200);
+            return $this->json([
+                'fin' => $game->getFinPhaseTimestamp(),
+                'heure' => $game->getFinPhaseTexte(),
+                'duree' => $duree,
+            ], 200);
         }
 
         return $this->json(false, 500);

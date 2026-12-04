@@ -1,4 +1,4 @@
-<div class="row">
+<div class="row align-items-center">
     <div class="col-sm-2">
         <button class="btn btn-block btn-primary"
                 id="btn-precedent"
@@ -9,9 +9,17 @@
             << Précédent
         </button>
     </div>
-    <div class="col-sm-6" id="btn-titre">{{ titre }}</div>
-    <div class="col-sm-2"><input type="text" class="form-control" value="{{ 'now'|date_modify("+1 hour")|date('H:i')
-        }}" id="btn-heure"></div>
+    <div class="col-sm-5">
+        <div id="btn-titre">{{ titre }}</div>
+        <small class="text-muted">Fin de la phase en cours : <strong id="btn-fin">{{ gameActif.finPhaseTexte|default('—') }}</strong></small>
+    </div>
+    <div class="col-sm-3">
+        <label for="btn-duree" class="small text-muted mb-0">Durée de l'étape suivante</label>
+        <div class="input-group">
+            <input type="number" class="form-control" id="btn-duree" value="15" min="1" max="240" step="1">
+            <div class="input-group-append"><span class="input-group-text">min</span></div>
+        </div>
+    </div>
     <div class="col-sm-2">
         <button class="btn btn-block btn-primary"
                 id="btn-suivant"

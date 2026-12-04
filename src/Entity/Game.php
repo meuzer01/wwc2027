@@ -256,6 +256,39 @@ class Game
     }
 
     /**
+     * Fixe la fin de la phase en cours à maintenant + durée.
+     * L'instant est stocké en horodatage Unix (secondes) dans timenext.
+     */
+    public function demarrerPhase(int $dureeMinutes): static
+    {
+        $this->timenext = (string) (time() + $dureeMinutes * 60);
+
+        return $this;
+    }
+
+    /**
+     * Horodatage Unix de fin de phase, ou null si non défini
+     * (ou ancienne valeur « HH:MM » enregistrée avant ce format).
+     */
+    public function getFinPhaseTimestamp(): ?int
+    {
+        return ctype_digit((string) $this->timenext) ? (int) $this->timenext : null;
+    }
+
+    /**
+     * Heure de fin de phase à afficher (HH:MM, heure de Paris).
+     */
+    public function getFinPhaseTexte(): string
+    {
+        $fin = $this->getFinPhaseTimestamp();
+        if ($fin === null) {
+            return (string) $this->timenext;
+        }
+
+        return (new \DateTime('@'.$fin))->setTimezone(new \DateTimeZone('Europe/Paris'))->format('H:i');
+    }
+
+    /**
      * Set maitre
      *
      */

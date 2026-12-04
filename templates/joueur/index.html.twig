@@ -94,11 +94,9 @@
             <div class="card">
                 <div id="timerzone" class="card-body no-padding">
                     <div id="cardtimer" class="alert alert-callout alert-warning no-margin ">
-                        <p class=" text-warning text-lg"><span id="horlogehaute">loading <img
-                                        src="{{ asset('img/loading.gif') }}"> </span><span
-                                    id="infopause2"></span></p>
-
-
+                        {# Compte à rebours jusqu'à la fin de la phase (durée fixée par le maître) #}
+                        <p class="text-warning text-lg mb-0"><span id="compterebours">--:--</span></p>
+                        <p class="small mb-1"><span id="infopause2">restant</span></p>
                         <p class="opacity-50"><span id="infopause">Fin de la phase à </span> <span id="horloge">loading <img src="{{ asset('img/loading.gif') }}"></span></p>
 
                     </div>

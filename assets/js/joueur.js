@@ -22,6 +22,39 @@ $(document).ready(function () {
   $.ajax({dataType: 'json', url: Routing.generate('api_game'), success: recuperation})
 })
 
+// --- Compte à rebours de la phase ---------------------------------------------
+// fin : horodatage (s) de fin de phase fourni par le serveur ; decalage : écart entre
+// l'horloge du serveur et celle du navigateur, pour un décompte juste même si l'ordinateur
+// du joueur n'est pas à l'heure. L'intervalle ne fait qu'actualiser l'affichage (aucun appel serveur).
+let finPhase = null
+let decalageHorloge = 0
+let enPause = false
+
+function afficherCompteRebours () {
+  const $zone = $('#compterebours')
+  if (finPhase === null) {
+    $zone.text('--:--')
+    return
+  }
+  const restant = Math.max(0, Math.round(finPhase - (Date.now() / 1000 + decalageHorloge)))
+  if (restant === 0) {
+    $zone.text(enPause ? 'Reprise imminente' : 'Temps écoulé')
+    $('#infopause2').text('')
+    $('#cardtimer').addClass('clignotant')
+    return
+  }
+  // Format « 14 min 05 s » (et non « 14:05 », qui se confondrait avec une heure)
+  const minutes = Math.floor(restant / 60)
+  const secondes = String(restant % 60).padStart(2, '0')
+  $zone.text(minutes > 0 ? minutes + ' min ' + secondes + ' s' : secondes + ' s')
+  $('#infopause2').text(enPause ? 'avant la reprise' : 'restant')
+  // Dernière minute : on attire l'attention
+  $zone.toggleClass('text-danger', restant <= 60).toggleClass('text-warning', restant > 60)
+  $('#cardtimer').toggleClass('clignotant', enPause || restant <= 60)
+}
+
+setInterval(afficherCompteRebours, 1000)
+
 function recuperation (data) {
   var calendrier = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
   //redirige vers la fenetre de connexion si deco
@@ -29,8 +62,12 @@ function recuperation (data) {
   //chargement des différents indicateurs dans les différentes zones
   $('#periode').html(calendrier[data.periode])
   $('#horloge').html(data.timefinal)
+  finPhase = data.fin || null
+  if (data.maintenant) {
+    decalageHorloge = data.maintenant - Date.now() / 1000
+  }
+  enPause = (data.etape === '1a' || data.etape === '2a')
   $('#infoglobale').html(data.message)
-  $('#horlogehaute').html(data.heure)
   $('#projetsfinis').html(data.projets_finis)
 
   //traitement de l'affichage de la bonne phase 1, 2 ou 3
@@ -55,6 +92,7 @@ function recuperation (data) {
     $.ajax({dataType: 'json', url: Routing.generate('api_etat'), success: actuEtat})
     $.ajax({dataType: 'json', url: Routing.generate('api_projets'), success: actuProjets})
   }
+  afficherCompteRebours()
   pauseprev = data.pause
   periodeprev = data.periode
   phaseprev = data.etape
@@ -70,9 +108,7 @@ function chargeEtape1A () {
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
   $('#saisie2c').css('display', 'none')
-  $('#infopause').html('jusqu\'à ')
-  $('#infopause').html(' en pause')
-  $('#cardtimer').addClass('clignotant')
+  $('#infopause').html('En pause jusqu\'à ')
 }
 
 function chargeEtape1B () {
@@ -80,8 +116,6 @@ function chargeEtape1B () {
   $('#phase2').removeClass('active')
   $('#phase3').removeClass('active')
   $('#infopause').html('Fin de la phase à ')
-  $('#infopause2').html('')
-  $('#cardtimer').removeClass('clignotant')
   $('#saisie1').css('display', 'block')
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
@@ -96,9 +130,7 @@ function chargeEtape2A () {
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
   $('#saisie2c').css('display', 'none')
-  $('#infopause').html('jusqu\'à ')
-  $('#infopause2').html(' en pause')
-  $('#cardtimer').addClass('clignotant')
+  $('#infopause').html('En pause jusqu\'à ')
 }
 
 function chargeEtape2B () {
@@ -106,8 +138,6 @@ function chargeEtape2B () {
   $('#phase1').removeClass('active')
   $('#phase3').removeClass('active')
   $('#infopause').html('Fin de la phase à ')
-  $('#infopause2').html('')
-  $('#cardtimer').removeClass('clignotant')
   $('#saisie1').css('display', 'none')
   $('#saisie2a').css('display', 'block')
   $('#saisie2b').css('display', 'block')
@@ -119,12 +149,10 @@ function chargeEtape3 () {
   $('#phase1').removeClass('active')
   $('#phase2').removeClass('active')
   $('#infopause').html('Fin de la phase à ')
-  $('#infopause2').html('')
   $('#saisie1').css('display', 'none')
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
   $('#saisie2c').css('display', 'none')
-  $('#cardtimer').removeClass('clignotant')
 }
 
 /******************/
@@ -135,9 +163,6 @@ socket.on('changeEtape', function (data) {
   $.ajax({dataType: 'json', url: Routing.generate('api_game'), success: recuperation})
 })
 
-socket.on('realHeure', function (data) {
-  $('#horlogehaute').html(moment(data).format('LT'))
-})
 
 /******************/
 /** FIN SocketIO **/
