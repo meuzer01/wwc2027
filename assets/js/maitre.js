@@ -1,6 +1,6 @@
-import io from 'socket.io-client'
+import { creerSocket } from './socket'
 
-const socket = io('https://wwc.davidannebicque.ovh:8080?toto=toto');
+const socket = creerSocket()
 const Routing = require('./Routing');
 const calendrier = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
 const btnHeure = $('#btn-heure')

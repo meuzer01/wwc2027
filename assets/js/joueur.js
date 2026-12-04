@@ -1,8 +1,8 @@
-import io from 'socket.io-client'
+import { creerSocket } from './socket'
 let moment = require('moment')
 moment.locale('fr')
 
-const socket = io('https://wwc.davidannebicque.ovh:8080')
+const socket = creerSocket()
 const zone = $('#zoneJoueur')
 const horlogehaute = $('#horlogehaute')
 const infopause = $('#infopause')
@@ -11,8 +11,10 @@ let pauseprev = 0
 let periodeprev = 0
 let phaseprev = 0
 
+// À chaque (re)connexion au serveur temps réel, on resynchronise l'état de la partie
+// (au cas où un changement de phase aurait eu lieu pendant une coupure)
 socket.on('connect', function () {
-  console.log('connect')
+  $.ajax({dataType: 'json', url: Routing.generate('api_game'), success: recuperation})
 })
 
 $(document).ready(function () {

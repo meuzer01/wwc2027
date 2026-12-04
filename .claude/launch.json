@@ -7,6 +7,13 @@
       "runtimeArgs": ["-d", "zend.assertions=-1", "-S", "127.0.0.1:8010", "-t", "public", ".claude/router.php"],
       "port": 8010,
       "autoPort": false
+    },
+    {
+      "name": "wwc-temps-reel",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 8081,
+      "autoPort": false
     }
   ]
 }

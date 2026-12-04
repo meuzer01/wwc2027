@@ -23,5 +23,11 @@ services:
         resource: '../src/Controller'
         tags: ['controller.service_arguments']
 
+    # Temps réel : adresse du serveur socket.io et secret partagé pour signer les jetons
+    App\Twig\SocketExtension:
+        arguments:
+            $socketUrl: '%env(SOCKET_URL)%'
+            $socketSecret: '%env(SOCKET_SECRET)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

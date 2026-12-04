@@ -75,6 +75,10 @@
     {% block body %}{% endblock %}
 </main>
 {% block javascripts %}
+    {% if app.user %}
+        {# Connexion au serveur temps réel : adresse + jeton signé (rôle, partie, équipe) #}
+        <script>window.WWC_SOCKET = {{ socket_config()|json_encode|raw }};</script>
+    {% endif %}
     <script src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
     <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
     {{ encore_entry_script_tags('app') }}

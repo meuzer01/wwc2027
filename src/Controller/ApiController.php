@@ -153,7 +153,7 @@ class ApiController extends AbstractController
             'etape' => $game->getPhase(),
             'timefinal' => $game->getTimenext(),
             'pause' => $game->getPause(),
-            'heure' => date('H:i', mktime(date('H') + 6, date('i'))),
+            'heure' => (new \DateTime('now', new \DateTimeZone('Europe/Paris')))->format('H:i'),
         ];
 
         return new JsonResponse($array);
@@ -185,7 +185,7 @@ class ApiController extends AbstractController
                 'pause' => $game->getPause(),
                 'message' => 'pensez à valider vos formulaires',
                 'connexion' => 1,
-                'heure' => date('H:i', mktime(date('H') + 6, date('i'))),
+                'heure' => (new \DateTime('now', new \DateTimeZone('Europe/Paris')))->format('H:i'),
             ];
         } else {
             $array = [
