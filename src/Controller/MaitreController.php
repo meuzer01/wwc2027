@@ -70,6 +70,7 @@ class MaitreController extends AbstractMaitreController
         OffreRepository $offreRepository,
         PropositionRepository $propositionRepository,
         MedailleEquipeRepository $medailleEquipeRepository,
+        RoleRepository $roleRepository,
         Game $game
     ): RedirectResponse {
         if (!$this->isCsrfTokenValid('init_game'.$game->getId(), $request->request->get('_token'))) {
@@ -127,6 +128,21 @@ class MaitreController extends AbstractMaitreController
             $eq->setGraphNbprojets(json_encode($t));
             $t[0] = 3;
             $eq->setGraphNbsalaries(json_encode($t));
+
+            // Équipe créée sans rôles (ex. ajoutée depuis l'administration) : on complète
+            $rolesPresents = [];
+            foreach ($eq->getRoles() as $r) {
+                $rolesPresents[] = $r->getRole()?->getId();
+            }
+            foreach ($roleRepository->findBy(['game' => $game->getId()]) as $role) {
+                if (!in_array($role->getId(), $rolesPresents, true)) {
+                    $nouveau = new EquipeRole();
+                    $nouveau->setRole($role);
+                    $nouveau->setEquipe($eq);
+                    $eq->addRole($nouveau);
+                    $entityManager->persist($nouveau);
+                }
+            }
 
             /** @var EquipeRole $r */
             foreach ($eq->getRoles() as $r) {
@@ -316,7 +332,7 @@ class MaitreController extends AbstractMaitreController
         $this->gameActif->setPause(false);
         //$this->gameActif->setPhase('2b');
         $this->entityManager->flush();
-        $game = $this->get('session')->get('game');
+        $game = $this->gameActif->getId();
 
         $propositions = $propositionRepository->getGameValide($game);
         $roles = $roleRepository->findBy(['game' => $game]);
@@ -325,7 +341,7 @@ class MaitreController extends AbstractMaitreController
         $equipeRole = $equipeRoleRepository->findGame($game);
 
         $tRecu = [];
-        $trecurrentes = $recurrenteRoleRepository->findGame($this->get('session')->get('game'));
+        $trecurrentes = $recurrenteRoleRepository->findGame($game);
 
         /** @var RecurrenteRole $n */
         foreach ($trecurrentes as $n) {

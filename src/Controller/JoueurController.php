@@ -16,9 +16,31 @@ class JoueurController extends AbstractController
     #[Route(path: '/joueur', name: 'joueur')]
     public function index(EquipeRepository $equipeRepository): Response
     {
+        $equipe = $equipeRepository->findOneBy(['user' => $this->getUser()->getId()]);
+        if ($equipe === null) {
+            return $this->redirectToRoute('joueur_sans_equipe');
+        }
+
         return $this->render('joueur/index.html.twig', [
             'joueur' => $this->getUser(),
-            'equipe' => $equipeRepository->findOneBy(['user' => $this->getUser()->getId()])
+            'equipe' => $equipe
+        ]);
+    }
+
+    #[Route(path: '/joueur/sans-equipe', name: 'joueur_sans_equipe')]
+    public function sansEquipe(Request $request, EquipeRepository $equipeRepository): Response
+    {
+        // Si une équipe a été attribuée entre-temps : on l'enregistre en session et on renvoie vers le jeu
+        $equipe = $equipeRepository->findOneBy(['user' => $this->getUser()->getId()]);
+        if ($equipe !== null) {
+            $request->getSession()->set('equipe', $equipe->getId());
+            $request->getSession()->set('game', $equipe->getGame()->getId());
+
+            return $this->redirectToRoute('joueur');
+        }
+
+        return $this->render('joueur/sans_equipe.html.twig', [
+            'joueur' => $this->getUser(),
         ]);
     }
 
@@ -46,6 +68,8 @@ class JoueurController extends AbstractController
                 'equipe' => $equipe
             ]);
         }
+
+        return $this->redirectToRoute('joueur_sans_equipe');
     }
 
     #[Route(path: '/aide-memoire', name: 'aide_memoire')]
@@ -62,6 +86,8 @@ class JoueurController extends AbstractController
             ]);
 
         }
+
+        return $this->redirectToRoute('joueur_sans_equipe');
     }
 
     #[Route(path: '/aide-memoire.json', name: 'aide_memoire_json')]
@@ -111,5 +137,7 @@ class JoueurController extends AbstractController
             return $this->json($tData);
 
         }
+
+        return $this->json($tData);
     }
 }

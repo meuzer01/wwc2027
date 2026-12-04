@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Security;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\CsrfTokenBadge;
@@ -80,8 +81,8 @@ class LoginAuthenticator extends AbstractAuthenticator implements Authentication
         if (in_array('ROLE_JOUEUR', $token->getRoleNames(), true)) {
             $equipe = $this->equipeRepository->findOneBy(['user' => $token->getUser()->getId()]);
             if ($equipe === null) {
-                // Joueur sans équipe : on ferme la session plutôt que de planter
-                return new RedirectResponse($this->urlGenerator->generate('app_logout'));
+                // Joueur sans équipe : page d'information plutôt qu'une erreur
+                return new RedirectResponse($this->urlGenerator->generate('joueur_sans_equipe'));
             }
             $this->session->set('equipe', $equipe->getId());
             $this->session->set('game', $equipe->getGame()->getId());
@@ -93,7 +94,9 @@ class LoginAuthenticator extends AbstractAuthenticator implements Authentication
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
-       // $request->getSession()->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, $exception);
+        // Conserve l'erreur et l'identifiant saisi pour les réafficher sur la page de connexion
+        $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
+        $request->getSession()->set(Security::LAST_USERNAME, (string) $request->request->get('username'));
 
         return new RedirectResponse(
             $this->router->generate('app_login')

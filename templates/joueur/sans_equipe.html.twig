@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Aucune équipe{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card mt-4">
+            <div class="card-body">
+                <h3 class="card-title">Bonjour {{ joueur.username }}</h3>
+                <p>Votre compte est bien actif, mais il n'est rattaché à <strong>aucune équipe</strong> pour le moment.</p>
+                <p>Demandez à votre enseignant de vous attribuer une équipe, puis cliquez sur le bouton ci-dessous.</p>
+                <a class="btn btn-primary" href="{{ path('joueur_sans_equipe') }}">J'ai une équipe, accéder au jeu</a>
+                <a class="btn btn-link" href="{{ path('app_logout') }}">Se déconnecter</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

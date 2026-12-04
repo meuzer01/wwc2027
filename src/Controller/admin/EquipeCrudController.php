@@ -3,6 +3,9 @@
 namespace App\Controller\admin;
 
 use App\Entity\Equipe;
+use App\Entity\EquipeRole;
+use App\Repository\RoleRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Offre;
 use App\Repository\GameRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -16,9 +19,29 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 class EquipeCrudController extends AbstractCrudController
 {
     public $gameRepository;
-    public function __construct(GameRepository $gameRepository)
+    public function __construct(GameRepository $gameRepository, private RoleRepository $roleRepository)
     {
         $this->gameRepository = $gameRepository;
+    }
+
+    /**
+     * À la création d'une équipe, on lui attribue un « rôle d'équipe » par métier de la partie
+     * (1 salarié en CDD par métier, comme lors de l'initialisation), sans quoi le jeu ne peut
+     * pas calculer ses effectifs.
+     */
+    public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        if ($entityInstance instanceof Equipe && $entityInstance->getGame() !== null) {
+            foreach ($this->roleRepository->findBy(['game' => $entityInstance->getGame()->getId()]) as $role) {
+                $equipeRole = new EquipeRole();
+                $equipeRole->setRole($role);
+                $equipeRole->setEquipe($entityInstance);
+                $entityInstance->addRole($equipeRole);
+                $entityManager->persist($equipeRole);
+            }
+        }
+
+        parent::persistEntity($entityManager, $entityInstance);
     }
 
     public function configureCrud(Crud $crud): Crud
