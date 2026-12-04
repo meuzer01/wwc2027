@@ -30,17 +30,26 @@ let finPhase = null
 let decalageHorloge = 0
 let enPause = false
 
+// États visuels de la carte (styles dans assets/css/global.scss, #cardtimer) :
+// normal, pause, dernière minute (contour qui pulse), temps écoulé. Plus de fond clignotant.
+const ETATS_CHRONO = 'etat-pause etat-derniere-minute etat-ecoule'
+
+function etatChrono (etat) {
+  $('#cardtimer').removeClass(ETATS_CHRONO).addClass(etat ? 'etat-' + etat : '')
+}
+
 function afficherCompteRebours () {
   const $zone = $('#compterebours')
   if (finPhase === null) {
     $zone.text('--:--')
+    etatChrono(enPause ? 'pause' : null)
     return
   }
   const restant = Math.max(0, Math.round(finPhase - (Date.now() / 1000 + decalageHorloge)))
   if (restant === 0) {
     $zone.text(enPause ? 'Reprise imminente' : 'Temps écoulé')
     $('#infopause2').text('')
-    $('#cardtimer').addClass('clignotant')
+    etatChrono('ecoule')
     return
   }
   // Format « 14 min 05 s » (et non « 14:05 », qui se confondrait avec une heure)
@@ -48,9 +57,7 @@ function afficherCompteRebours () {
   const secondes = String(restant % 60).padStart(2, '0')
   $zone.text(minutes > 0 ? minutes + ' min ' + secondes + ' s' : secondes + ' s')
   $('#infopause2').text(enPause ? 'avant la reprise' : 'restant')
-  // Dernière minute : on attire l'attention
-  $zone.toggleClass('text-danger', restant <= 60).toggleClass('text-warning', restant > 60)
-  $('#cardtimer').toggleClass('clignotant', enPause || restant <= 60)
+  etatChrono(enPause ? 'pause' : (restant <= 60 ? 'derniere-minute' : null))
 }
 
 setInterval(afficherCompteRebours, 1000)
@@ -111,14 +118,14 @@ function chargeEtape1A () {
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
   $('#saisie2c').css('display', 'none')
-  $('#infopause').html('En pause jusqu\'à ')
+  $('#infopause').html('Pause jusqu\'à ')
 }
 
 function chargeEtape1B () {
   $('#phase1').addClass('active')
   $('#phase2').removeClass('active')
   $('#phase3').removeClass('active')
-  $('#infopause').html('Fin de la phase à ')
+  $('#infopause').html('Fin à ')
   $('#saisie1').css('display', 'block')
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
@@ -133,14 +140,14 @@ function chargeEtape2A () {
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
   $('#saisie2c').css('display', 'none')
-  $('#infopause').html('En pause jusqu\'à ')
+  $('#infopause').html('Pause jusqu\'à ')
 }
 
 function chargeEtape2B () {
   $('#phase2').addClass('active')
   $('#phase1').removeClass('active')
   $('#phase3').removeClass('active')
-  $('#infopause').html('Fin de la phase à ')
+  $('#infopause').html('Fin à ')
   $('#saisie1').css('display', 'none')
   $('#saisie2a').css('display', 'block')
   $('#saisie2b').css('display', 'block')
@@ -151,7 +158,7 @@ function chargeEtape3 () {
   $('#phase3').addClass('active')
   $('#phase1').removeClass('active')
   $('#phase2').removeClass('active')
-  $('#infopause').html('Fin de la phase à ')
+  $('#infopause').html('Fin à ')
   $('#saisie1').css('display', 'none')
   $('#saisie2a').css('display', 'none')
   $('#saisie2b').css('display', 'none')
