@@ -33,6 +33,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'string', length: 255)]
     private ?string $email = null;
 
+    /**
+     * Mot de passe du joueur, chiffré (pas en clair) pour pouvoir être relu dans le back-office.
+     * Choix pédagogique assumé : simplifie la logistique du jeu. Jamais rempli pour un maître.
+     * Voir App\Service\MotsDePasseJoueurs.
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $motDePasseChiffre = null;
+
+    /** Mot de passe saisi dans le formulaire du back-office (non enregistré tel quel) */
+    private ?string $motDePasseSaisi = null;
+
     public function __toString(): string
     {
         return $this->username;
@@ -125,5 +136,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getUserIdentifier(): string
     {
         return $this->username;
+    }
+
+    public function getMotDePasseChiffre(): ?string
+    {
+        return $this->motDePasseChiffre;
+    }
+
+    public function setMotDePasseChiffre(?string $motDePasseChiffre): self
+    {
+        $this->motDePasseChiffre = $motDePasseChiffre;
+
+        return $this;
+    }
+
+    public function getMotDePasseSaisi(): ?string
+    {
+        return $this->motDePasseSaisi;
+    }
+
+    public function setMotDePasseSaisi(?string $motDePasseSaisi): self
+    {
+        $this->motDePasseSaisi = $motDePasseSaisi;
+
+        return $this;
+    }
+
+    public function estMaitre(): bool
+    {
+        return in_array('ROLE_MAITRE', $this->getRoles(), true);
     }
 }

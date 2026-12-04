@@ -29,5 +29,10 @@ services:
             $socketUrl: '%env(SOCKET_URL)%'
             $socketSecret: '%env(SOCKET_SECRET)%'
 
+    # Mots de passe des joueurs chiffrés avec une clé dérivée du secret de l'application
+    App\Service\MotsDePasseJoueurs:
+        arguments:
+            $secret: '%kernel.secret%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

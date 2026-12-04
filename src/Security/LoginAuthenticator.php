@@ -2,7 +2,9 @@
 
 namespace App\Security;
 
+use App\Entity\User;
 use App\Repository\EquipeRepository;
+use App\Service\MotsDePasseJoueurs;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -40,7 +42,8 @@ class LoginAuthenticator extends AbstractAuthenticator implements Authentication
         private CsrfTokenManagerInterface   $csrfTokenManager,
         private UserPasswordHasherInterface $passwordEncoder,
         private RequestStack            $requestStack,
-        private RouterInterface             $router)
+        private RouterInterface             $router,
+        private MotsDePasseJoueurs          $motsDePasseJoueurs)
     {
         $this->session = $this->requestStack->getSession();
     }
@@ -79,6 +82,14 @@ class LoginAuthenticator extends AbstractAuthenticator implements Authentication
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
         if (in_array('ROLE_JOUEUR', $token->getRoleNames(), true)) {
+            // Connexion réussie : le mot de passe saisi est le bon, on le mémorise (chiffré)
+            // pour le back-office s'il n'était pas encore connu (comptes antérieurs à cette fonction)
+            $user = $token->getUser();
+            if ($user instanceof User
+                && $this->motsDePasseJoueurs->memoriserALaConnexion($user, (string) $request->request->get('password'))) {
+                $this->entityManager->flush();
+            }
+
             $equipe = $this->equipeRepository->findOneBy(['user' => $token->getUser()->getId()]);
             if ($equipe === null) {
                 // Joueur sans équipe : page d'information plutôt qu'une erreur

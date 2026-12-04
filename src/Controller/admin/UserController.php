@@ -5,6 +5,7 @@ namespace App\Controller\admin;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
+use App\Service\MotsDePasseJoueurs;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -42,21 +43,15 @@ class UserController extends AbstractController
     public function initPassword(
         Request $request,
         EntityManagerInterface $entityManager,
-        UserPasswordHasherInterface $passwordEncoder, MailerInterface $mailer, User $user): RedirectResponse
+        MotsDePasseJoueurs $motsDePasseJoueurs, MailerInterface $mailer, User $user): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('init_password'.$user->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
-        $caracteres = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        $longueurMax = strlen($caracteres);
-        $chaineAleatoire = '';
-        for ($i = 0; $i < 10; $i++)
-        {
-            $chaineAleatoire .= $caracteres[random_int(0, $longueurMax - 1)];
-        }
-        $password = $passwordEncoder->hashPassword($user, $chaineAleatoire);
-        $user->setPassword($password);
+        // Nouveau mot de passe, enregistré aussi (chiffré) pour être consultable dans le back-office
+        $chaineAleatoire = $motsDePasseJoueurs->generer();
+        $motsDePasseJoueurs->definir($user, $chaineAleatoire);
         $entityManager->flush();
 
         $email = (new TemplatedEmail())
