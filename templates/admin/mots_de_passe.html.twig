@@ -1,0 +1,77 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Mots de passe générés{% endblock %}
+
+{% block page_actions %}
+    <button type="button" class="btn btn-secondary" id="copier-mdp">
+        <i class="fa fa-copy"></i> Copier le tableau
+    </button>
+    <button type="button" class="btn btn-secondary" onclick="window.print()">
+        <i class="fa fa-print"></i> Imprimer
+    </button>
+    <a class="btn btn-primary" href="{{ retour }}">Retour aux utilisateurs</a>
+{% endblock %}
+
+{% block main %}
+    <div class="alert alert-warning">
+        <i class="fa fa-exclamation-triangle"></i>
+        Ces mots de passe ne sont affichés <strong>qu'une seule fois</strong> : ils sont enregistrés chiffrés et
+        ne pourront plus être relus. Notez-les, copiez-les ou imprimez cette page avant de la quitter.
+        Si un joueur perd le sien, il suffit de le réinitialiser à nouveau.
+    </div>
+
+    <table class="table datagrid" id="tableau-mdp">
+        <thead>
+            <tr>
+                <th>Identifiant</th>
+                <th>Mot de passe</th>
+                <th>Email</th>
+                {% if avecMail %}<th>Envoi du mail</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in resultats %}
+                <tr>
+                    <td>{{ r.user.username }}</td>
+                    <td>
+                        {% if r.password %}
+                            <code style="font-size: 1.1em; user-select: all;">{{ r.password }}</code>
+                        {% else %}
+                            <span class="text-muted">{{ r.erreur }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.user.email }}</td>
+                    {% if avecMail %}
+                        <td>
+                            {% if r.mail is same as(true) %}
+                                <span class="badge badge-success">Envoyé</span>
+                            {% elseif r.mail is same as(false) %}
+                                <span class="badge badge-danger">{{ r.erreur }}</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% else %}
+                <tr><td colspan="4">Aucun utilisateur sélectionné.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="text-muted">Adresse du jeu à communiquer aux joueurs : <strong>{{ url('app_login') }}</strong></p>
+
+    <script>
+        document.getElementById('copier-mdp').addEventListener('click', function () {
+            // Format tabulé : se colle directement dans un tableur
+            const lignes = [['Identifiant', 'Mot de passe']];
+            {% for r in resultats|filter(r => r.password) %}
+            lignes.push([{{ r.user.username|json_encode|raw }}, {{ r.password|json_encode|raw }}]);
+            {% endfor %}
+            const texte = lignes.map(l => l.join('\t')).join('\n');
+            navigator.clipboard.writeText(texte).then(() => {
+                this.innerHTML = '<i class="fa fa-check"></i> Copié';
+            });
+        });
+    </script>
+{% endblock %}
