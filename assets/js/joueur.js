@@ -62,6 +62,9 @@ function recuperation (data) {
   //chargement des différents indicateurs dans les différentes zones
   $('#periode').html(calendrier[data.periode])
   $('#horloge').html(data.timefinal)
+  if (typeof data.banniere !== 'undefined') {
+    afficherBanniere(data.banniere)
+  }
   finPhase = data.fin || null
   if (data.maintenant) {
     decalageHorloge = data.maintenant - Date.now() / 1000
@@ -159,6 +162,71 @@ function chargeEtape3 () {
 /** SocketIO     **/
 /******************/
 
+// --- Bannière 3D de l'agence (dossier /banniere/) -------------------------------
+// Chargée seulement si le maître l'a activée ET si le joueur l'a dépliée : sinon l'iframe est
+// vidée, pour ne pas faire tourner la 3D inutilement sur le PC du joueur.
+const CLE_BANNIERE_REPLIEE = 'wwc-banniere-repliee'
+let banniereActive = !$('#zone-banniere').hasClass('d-none')
+
+function banniereRepliee () {
+  try {
+    return window.localStorage.getItem(CLE_BANNIERE_REPLIEE) === '1'
+  } catch (e) {
+    return false
+  }
+}
+
+function memoriserBanniereRepliee (repliee) {
+  try {
+    window.localStorage.setItem(CLE_BANNIERE_REPLIEE, repliee ? '1' : '0')
+  } catch (e) {
+    // stockage indisponible (navigation privée...) : le choix ne sera simplement pas retenu
+  }
+}
+
+function majCadreBanniere () {
+  const $zone = $('#zone-banniere')
+  const $cadre = $('#cadre-banniere')
+  const doitTourner = banniereActive && !banniereRepliee()
+  $zone.toggleClass('d-none', !banniereActive)
+  if (doitTourner && !$cadre.attr('src')) {
+    $cadre.attr('src', $zone.data('src'))
+  } else if (!doitTourner && $cadre.attr('src')) {
+    $cadre.removeAttr('src')
+  }
+  $('#libelle-banniere').text(banniereRepliee() ? 'déplier ▼' : 'replier ▲')
+}
+
+function afficherBanniere (active) {
+  banniereActive = !!active
+  majCadreBanniere()
+}
+
+// La bannière relit tout de suite les données du jeu (au lieu d'attendre ses 20 s)
+function rafraichirBanniere () {
+  const cadre = document.getElementById('cadre-banniere')
+  if (cadre && cadre.getAttribute('src') && cadre.contentWindow) {
+    cadre.contentWindow.postMessage({type: 'wwc-rafraichir'}, window.location.origin)
+  }
+}
+
+$(document).ready(function () {
+  // État replié mémorisé : on l'applique sans animation
+  if (banniereRepliee()) {
+    $('#corps-banniere').removeClass('show')
+    $('#bouton-banniere').attr('aria-expanded', 'false')
+  }
+  majCadreBanniere()
+  $('#corps-banniere')
+    .on('shown.bs.collapse', function () { memoriserBanniereRepliee(false); majCadreBanniere() })
+    .on('hidden.bs.collapse', function () { memoriserBanniereRepliee(true); majCadreBanniere() })
+})
+
+// Le maître active ou désactive la bannière : effet immédiat
+socket.on('banniere', function (data) {
+  afficherBanniere(data && data.active)
+})
+
 // Retour arrière décidé par le maître : on recharge toute la page pour retrouver
 // les saisies et les chiffres de l'étape restaurée
 socket.on('retourArriere', function () {
@@ -166,6 +234,7 @@ socket.on('retourArriere', function () {
 })
 
 socket.on('changeEtape', function (data) {
+  setTimeout(rafraichirBanniere, 1500)
   $.ajax({dataType: 'json', url: Routing.generate('api_game'), success: recuperation})
 })
 

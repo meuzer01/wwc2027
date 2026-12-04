@@ -2,7 +2,7 @@
  * Serveur temps réel WWC (socket.io)
  *
  * Relaie les événements entre le maître du jeu et les joueurs :
- *  - maître -> joueurs de la partie : changement de phase, d'heure, retour arrière ;
+ *  - maître -> joueurs de la partie : changement de phase, d'heure, retour arrière, bannière 3D ;
  *  - joueur -> maître de la partie : saisies dans les formulaires.
  *
  * Chaque connexion doit présenter un jeton signé par Symfony (voir src/Twig/SocketExtension.php).
@@ -124,7 +124,7 @@ const salonPartie = game => `partie:${game}`
 const salonMaitre = game => `maitre:${game}`
 
 // Événements envoyés par le maître et diffusés à toute la partie
-const EVENEMENTS_MAITRE = ['changeEtape', 'changeHeure', 'retourArriere']
+const EVENEMENTS_MAITRE = ['changeEtape', 'changeHeure', 'retourArriere', 'banniere']
 // Événements envoyés par un joueur et transmis au seul maître de sa partie
 const EVENEMENTS_JOUEUR = ['setAffectationOffre', 'setRepondOffre', 'setAffectationProposition', 'setAffectationGenerale']
 

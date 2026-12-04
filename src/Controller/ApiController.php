@@ -155,6 +155,7 @@ class ApiController extends AbstractController
             'fin' => $game->getFinPhaseTimestamp(),
             'maintenant' => time(),
             'pause' => $game->getPause(),
+            'banniere' => $game->isBanniere3d(),
             'heure' => (new \DateTime('now', new \DateTimeZone('Europe/Paris')))->format('H:i'),
         ];
 
@@ -187,6 +188,7 @@ class ApiController extends AbstractController
                 'fin' => $game->getFinPhaseTimestamp(),
                 'maintenant' => time(),
                 'pause' => $game->getPause(),
+                'banniere' => $game->isBanniere3d(),
                 'message' => 'pensez à valider vos formulaires',
                 'connexion' => 1,
                 'heure' => (new \DateTime('now', new \DateTimeZone('Europe/Paris')))->format('H:i'),

@@ -3,6 +3,26 @@
 {% block title %}Entreprise de {{ equipe.nom }}{% endblock %}
 
 {% block body %}
+    {# Bannière 3D de l'agence (projet wwc3d, dossier public/banniere).
+       Affichée si le maître l'a activée ; le joueur peut la replier (choix mémorisé dans le navigateur).
+       L'iframe n'est chargée que dépliée : repliée ou désactivée, elle ne consomme rien. #}
+    <div id="zone-banniere" class="card mb-3 {{ equipe.game.banniere3d ? '' : 'd-none' }}" data-src="{{ asset('banniere/index.html') }}">
+        <div class="card-header p-0">
+            <button class="btn btn-link btn-block text-left d-flex justify-content-between align-items-center"
+                    type="button" data-toggle="collapse" data-target="#corps-banniere"
+                    aria-expanded="true" aria-controls="corps-banniere" id="bouton-banniere">
+                <span>🏢 Votre agence en 3D</span>
+                <span class="small text-muted" id="libelle-banniere">replier ▲</span>
+            </button>
+        </div>
+        <div id="corps-banniere" class="collapse show">
+            <div class="card-body p-0">
+                <iframe id="cadre-banniere" title="Bannière 3D de votre agence"
+                        style="display:block;width:100%;height:clamp(260px, 55vh, 460px);border:0" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <!-- BEGIN ALERT - REVENUE -->
         <div class="col-md-2 col-sm-6">

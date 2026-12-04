@@ -1,0 +1,21 @@
+{
+    "roles": [
+        {"id_role": 1, "role": "Chef de projet", "nbCDD": 2, "nbJourMois": 20},
+        {"id_role": 2, "role": "Intégrateur / infographiste", "nbCDD": 3, "nbJourMois": 20},
+        {"id_role": 3, "role": "Développeur", "nbCDD": 4, "nbJourMois": 20}
+    ],
+    "ordinateurs": {"materiel": 6, "materielLoue": 3},
+    "surface": {"libelle": "5 à 8"},
+    "surfaces": [
+        {"display": "1 à 4", "libelle": "1 à 4", "tarif": 700, "capacite": 4},
+        {"display": "5 à 8", "libelle": "5 à 8", "tarif": 900, "capacite": 8},
+        {"display": "9 à 12", "libelle": "9 à 12", "tarif": 1100, "capacite": 12}
+    ],
+    "finances": {
+        "tresorerieSoldeFinal": 12500,
+        "coeffElectricite": 25,
+        "coeffTelephonie": 50,
+        "coeffDeplacement": 200,
+        "coeffAutres": 50
+    }
+}

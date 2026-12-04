@@ -346,6 +346,25 @@ class ApiPostController extends AbstractController
         return $this->json($this->etatPartie($gameRepository->find($gameId)), 200);
     }
 
+    /**
+     * Le maître active ou désactive la bannière 3D des joueurs.
+     */
+    #[Route(path: '/banniere', name: 'api_maitre_banniere', options: ['expose' => true], methods: ['POST'])]
+    #[IsGranted('ROLE_MAITRE')]
+    public function banniere(Request $request, GameRepository $gameRepository): JsonResponse
+    {
+        $gameId = $this->session->getSession()->get('game');
+        $game = $gameId === null ? null : $gameRepository->find($gameId);
+        if ($game === null) {
+            return $this->json(['erreur' => 'Partie introuvable en session : rechargez la page du maître.'], 409);
+        }
+
+        $game->setBanniere3d($request->request->getBoolean('active'));
+        $this->entityManager->flush();
+
+        return $this->json(['active' => $game->isBanniere3d()], 200);
+    }
+
     /** Durée de l'étape en minutes (15 par défaut), bornée entre 1 et 240 */
     private function dureeDemandee(Request $request): int
     {

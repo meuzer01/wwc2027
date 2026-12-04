@@ -80,6 +80,10 @@ class Game
     #[ORM\Column(name: 'pause', type: 'boolean')]
     private bool $pause=true;
 
+    /** Bannière 3D (wwc3d) affichée aux joueurs ; le maître peut la désactiver */
+    #[ORM\Column(name: 'banniere3d', type: 'boolean', options: ['default' => true])]
+    private bool $banniere3d = true;
+
     #[ORM\Column(name: 'active', type: 'boolean')]
     private bool $active=false;
 
@@ -209,6 +213,18 @@ class Game
     public function getPause()
     {
         return $this->pause;
+    }
+
+    public function isBanniere3d(): bool
+    {
+        return $this->banniere3d;
+    }
+
+    public function setBanniere3d(bool $banniere3d): static
+    {
+        $this->banniere3d = $banniere3d;
+
+        return $this;
     }
 
     /**

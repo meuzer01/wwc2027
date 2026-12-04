@@ -1,0 +1,12 @@
+{
+    "univers": "Démonstration",
+    "nom_equipe": "Agence de démonstration",
+    "periode": 3,
+    "etape": "2b",
+    "timefinal": "15:30",
+    "pause": false,
+    "banniere": true,
+    "message": "Mode démonstration : données d'exemple",
+    "connexion": 1,
+    "heure": "15:15"
+}

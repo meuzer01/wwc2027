@@ -42,7 +42,7 @@ security:
         # Espace maître : jeu, administration, gestion des parties et des utilisateurs
         - { path: ^/maitre, roles: ROLE_MAITRE }
         # API réservée au maître (pilotage de la partie)
-        - { path: ^/api/(decision|visibilite|game_maitre|setFinPhase|retourArriere), roles: ROLE_MAITRE }
+        - { path: ^/api/(decision|visibilite|game_maitre|setFinPhase|retourArriere|banniere), roles: ROLE_MAITRE }
         # Espace et API joueur
         - { path: ^/api, roles: ROLE_JOUEUR }
         - { path: ^/joueur, roles: ROLE_JOUEUR }

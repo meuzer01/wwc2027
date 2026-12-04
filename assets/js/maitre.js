@@ -175,3 +175,28 @@ $(document).on('change', '.valideproposition', function () {
 $(document).on('mouseenter focus', '[data-toggle="tooltip"]', function () {
   $(this).tooltip('show')
 })
+
+// Bannière 3D des joueurs : activation / désactivation par le maître, appliquée en temps réel
+$(document).on('change', '#interrupteur-banniere', function () {
+  const $interrupteur = $(this)
+  const active = $interrupteur.is(':checked')
+  const $etat = $('#etat-banniere')
+  $interrupteur.prop('disabled', true)
+  $etat.text('…')
+  $.ajax({
+    method: 'POST',
+    url: Routing.generate('api_maitre_banniere'),
+    data: {active: active ? 1 : 0},
+    success: function (data) {
+      socket.emit('banniere', {active: data.active})
+      $etat.text(data.active ? '✓ affichée chez les joueurs' : '✓ masquée chez les joueurs')
+    },
+    error: function () {
+      $interrupteur.prop('checked', !active)
+      $etat.text('erreur : non enregistré')
+    },
+    complete: function () {
+      $interrupteur.prop('disabled', false)
+    }
+  })
+})

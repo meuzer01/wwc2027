@@ -14,6 +14,13 @@
     <div class="col-sm-5">
         <div id="btn-titre">{{ titre }}</div>
         <small class="text-muted">Fin de la phase en cours : <strong id="btn-fin">{{ gameActif.finPhaseTexte|default('—') }}</strong></small>
+        {# Bannière 3D (wwc3d) des joueurs : désactivée, elle disparaît immédiatement chez eux #}
+        <div class="custom-control custom-switch mt-1">
+            <input type="checkbox" class="custom-control-input" id="interrupteur-banniere" {% if gameActif.banniere3d %}checked{% endif %}>
+            <label class="custom-control-label small" for="interrupteur-banniere">Bannière 3D des joueurs</label>
+            <a href="{{ asset('banniere/index.html') }}?demo" target="_blank" class="small ml-2" title="Ouvrir la bannière en mode démonstration">tester</a>
+            <span class="small text-muted ml-1" id="etat-banniere"></span>
+        </div>
     </div>
     <div class="col-sm-3">
         <label for="btn-duree" class="small text-muted mb-0">Durée de l'étape suivante</label>
