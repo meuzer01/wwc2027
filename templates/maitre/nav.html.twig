@@ -1,13 +1,15 @@
+{% set calendrier = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
 <div class="row align-items-center">
     <div class="col-sm-2">
-        <button class="btn btn-block btn-primary"
-                id="btn-precedent"
-                style="display:{{ visible }};"
-                data-href="{{ hrefPrecedent }}"
-                data-phaseprecedente="{{ phaseprecedente }}"
-        >
-            << Précédent
-        </button>
+        {% if retour %}
+            {# Retour arrière : restaure l'état de la partie à la fin de l'étape précédente #}
+            <button class="btn btn-block btn-outline-danger"
+                    id="btn-precedent"
+                    title="Revenir à : {{ calendrier[retour.periode] ?? retour.periode }} – {{ retour.phase }}"
+                    data-confirmation="Revenir à {{ calendrier[retour.periode] ?? retour.periode }} – {{ retour.phase }} (étape terminée à {{ retour.heure }}) ?&#10;&#10;Toutes les équipes retrouveront leurs saisies et leurs chiffres de ce moment-là. Ce qui a été fait depuis sera perdu, pour toutes les équipes.">
+                << Étape précédente
+            </button>
+        {% endif %}
     </div>
     <div class="col-sm-5">
         <div id="btn-titre">{{ titre }}</div>
@@ -23,8 +25,7 @@
     <div class="col-sm-2">
         <button class="btn btn-block btn-primary"
                 id="btn-suivant"
-                data-phasesuivante="{{ phasesuivante }}"
-                data-href="{{ hrefSuivant }}">
+                data-phasesuivante="{{ phasesuivante }}">
             Suivant >>
         </button>
     </div>

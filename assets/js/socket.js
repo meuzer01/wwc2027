@@ -9,7 +9,8 @@ export function creerSocket () {
   const conf = window.WWC_SOCKET
   if (!conf || !conf.url || !conf.token) {
     console.warn('Temps réel non configuré : les mises à jour nécessiteront un rechargement de la page.')
-    return { on () {}, emit () {} }
+    // Objet inerte ; si un accusé de réception est attendu, on le déclenche tout de suite
+    return { on () {}, emit (evenement, donnees, ack) { if (typeof ack === 'function') { ack() } } }
   }
 
   const socket = io(conf.url, {

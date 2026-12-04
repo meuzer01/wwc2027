@@ -10,6 +10,7 @@ use App\Repository\PropositionRepository;
 use App\Repository\SurfaceRepository;
 use App\Repository\TypeProjetRepository;
 use App\Repository\UtiliserRoleRepository;
+use App\Service\GestionPhases;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -295,38 +296,69 @@ class ApiPostController extends AbstractController
     #[IsGranted('ROLE_MAITRE')]
     public function setFinPhase(
         Request $request,
-        GameRepository $gameRepository
+        GameRepository $gameRepository,
+        GestionPhases $gestionPhases
     ): JsonResponse
     {
-        $game = $gameRepository->find($this->session->getSession()->get('game'));
-        if ($game !== null) {
-            $etape = (string) $request->request->get('etape');
-            if (!in_array($etape, ['1a', '1b', '2a', '2b', '3'], true)) {
-                return $this->json('etape invalide', 400);
-            }
-
-            // Durée de la nouvelle phase en minutes (15 par défaut), bornée entre 1 et 240
-            $duree = (int) $request->request->get('duree', 15);
-            $duree = max(1, min(240, $duree));
-            $game->demarrerPhase($duree);
-
-            $game->setPhase($etape);
-            // Nouveau mois seulement en avançant vers 1A, pas en revenant en arrière (bouton Précédent)
-            if ($etape === '1a' && !$request->request->getBoolean('retour')) {
-                $game->incPeriode();
-            }
-
-            $this->entityManager->persist($game);
-            $this->entityManager->flush();
-
-            return $this->json([
-                'fin' => $game->getFinPhaseTimestamp(),
-                'heure' => $game->getFinPhaseTexte(),
-                'duree' => $duree,
-            ], 200);
+        $gameId = $this->session->getSession()->get('game');
+        $game = $gameId === null ? null : $gameRepository->find($gameId);
+        if ($game === null) {
+            return $this->json(['erreur' => 'Partie introuvable en session : rechargez la page du maître.'], 409);
         }
 
-        return $this->json(false, 500);
+        $etape = (string) $request->request->get('etape');
+        if (!in_array($etape, GestionPhases::ETAPES, true)) {
+            return $this->json('etape invalide', 400);
+        }
 
+        try {
+            // Sauvegarde de l'étape quittée, traitements (calcul de fin de mois...), nouvelle étape
+            $gestionPhases->avancer($game, $etape, $this->dureeDemandee($request));
+        } catch (\DomainException $e) {
+            return $this->json(['erreur' => $e->getMessage(), 'etape' => $game->getPhase()], 409);
+        }
+
+        return $this->json($this->etatPartie($game), 200);
+    }
+
+    /**
+     * Retour à l'étape précédente : restaure l'état de la partie à la fin de cette étape.
+     */
+    #[Route(path: '/retourArriere', name: 'api_maitre_retour_arriere', options: ['expose' => true], methods: ['POST'])]
+    #[IsGranted('ROLE_MAITRE')]
+    public function retourArriere(
+        Request $request,
+        GameRepository $gameRepository,
+        GestionPhases $gestionPhases
+    ): JsonResponse
+    {
+        $gameId = $this->session->getSession()->get('game');
+        $game = $gameId === null ? null : $gameRepository->find($gameId);
+        if ($game === null) {
+            return $this->json(['erreur' => 'Partie introuvable en session : rechargez la page du maître.'], 409);
+        }
+
+        $sauvegarde = $gestionPhases->reculer($game, $this->dureeDemandee($request));
+        if ($sauvegarde === null) {
+            return $this->json(['erreur' => 'Aucune étape précédente en mémoire.'], 409);
+        }
+
+        return $this->json($this->etatPartie($gameRepository->find($gameId)), 200);
+    }
+
+    /** Durée de l'étape en minutes (15 par défaut), bornée entre 1 et 240 */
+    private function dureeDemandee(Request $request): int
+    {
+        return max(1, min(240, (int) $request->request->get('duree', 15)));
+    }
+
+    private function etatPartie(\App\Entity\Game $game): array
+    {
+        return [
+            'etape' => $game->getPhase(),
+            'periode' => $game->getPeriode(),
+            'fin' => $game->getFinPhaseTimestamp(),
+            'heure' => $game->getFinPhaseTexte(),
+        ];
     }
 }

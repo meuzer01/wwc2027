@@ -159,6 +159,12 @@ function chargeEtape3 () {
 /** SocketIO     **/
 /******************/
 
+// Retour arrière décidé par le maître : on recharge toute la page pour retrouver
+// les saisies et les chiffres de l'étape restaurée
+socket.on('retourArriere', function () {
+  window.location.reload()
+})
+
 socket.on('changeEtape', function (data) {
   $.ajax({dataType: 'json', url: Routing.generate('api_game'), success: recuperation})
 })

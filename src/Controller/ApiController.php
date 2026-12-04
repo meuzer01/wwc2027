@@ -111,17 +111,17 @@ class ApiController extends AbstractController
                 }
             } else {
                 $p->setVisible(false);
-                //detruire les utilisations de rôle
-                $utiliser = $utiliserRoleRepository->getGamePeriode($p->getGame()->getId(),
-                    $p->getGame()->getPeriode());
-                foreach ($utiliser as $u) {
-                    $entityManager->remove($u);
-                }
-
-                //detruire les propositions
+                // Détruit les propositions du mois POUR CETTE OFFRE seulement (et leurs utilisations
+                // de rôle). Avant, toutes les propositions du mois étaient supprimées.
                 $propositions = $propositionRepository->getPropositionsPeriode($p->getGame()->getId(),
                     $p->getGame()->getPeriode());
                 foreach ($propositions as $pr) {
+                    if ($pr->getOffre()?->getId() !== $p->getId()) {
+                        continue;
+                    }
+                    foreach ($pr->getUtiliseRoles() as $u) {
+                        $entityManager->remove($u);
+                    }
                     $entityManager->remove($pr);
                 }
             }

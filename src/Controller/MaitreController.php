@@ -27,6 +27,8 @@ use App\Repository\RecurrenteRoleRepository;
 use App\Repository\RoleRepository;
 use App\Repository\SurfaceRepository;
 use App\Repository\UtiliserRoleRepository;
+use App\Service\GestionPhases;
+use App\Service\HistoriquePartie;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -53,11 +55,19 @@ class MaitreController extends AbstractMaitreController
     }
 
     #[Route(path: '/', name: 'maitre')]
-    public function index(): \Symfony\Component\HttpFoundation\Response
+    public function index(HistoriquePartie $historique): \Symfony\Component\HttpFoundation\Response
     {
+        $sauvegarde = $historique->derniereSauvegarde($this->gameActif);
+
         return $this->render('maitre/index.html.twig', [
             'gameActif' => $this->gameActif,
-            'equipes'   => $this->equipes
+            'equipes'   => $this->equipes,
+            // Étape vers laquelle le bouton « retour » ramène (null : pas d'historique)
+            'retour'    => $sauvegarde === null ? null : [
+                'periode' => $sauvegarde->getPeriode(),
+                'phase'   => GestionPhases::LIBELLES[$sauvegarde->getPhase()] ?? $sauvegarde->getPhase(),
+                'heure'   => $sauvegarde->getCreeLe()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('H:i'),
+            ],
         ]);
     }
 
@@ -71,6 +81,7 @@ class MaitreController extends AbstractMaitreController
         PropositionRepository $propositionRepository,
         MedailleEquipeRepository $medailleEquipeRepository,
         RoleRepository $roleRepository,
+        HistoriquePartie $historique,
         Game $game
     ): RedirectResponse {
         if (!$this->isCsrfTokenValid('init_game'.$game->getId(), $request->request->get('_token'))) {
@@ -172,17 +183,23 @@ class MaitreController extends AbstractMaitreController
             }
             $entityManager->remove($p);
         }
-        $medailles = $medailleEquipeRepository->findAll();
-        foreach ($medailles as $m) {
-            $entityManager->remove($m);
+        // Médailles des équipes de CETTE partie uniquement (avant : celles de toutes les parties)
+        foreach ($this->equipes as $eq) {
+            foreach ($medailleEquipeRepository->findBy(['equipe' => $eq->getId()]) as $m) {
+                $entityManager->remove($m);
+            }
         }
 
         //init du game
         $game->setPeriode(1);
         $game->setPhase('1a');
         $game->setPause(1);
+        $game->demarrerPhase(15);
         $entityManager->persist($game);
         $entityManager->flush();
+
+        // Nouvelle partie : l'historique de l'ancienne n'a plus de sens
+        $historique->viderHistorique($game);
 
         return $this->redirectToRoute('maitre');
     }
@@ -190,13 +207,9 @@ class MaitreController extends AbstractMaitreController
     #[Route(path: '/phase1a', name: 'maitre_phase1a', options: ['expose' => true])]
     public function phase1a(OffreRepository $offresRepository): \Symfony\Component\HttpFoundation\Response
     {
+        // Affichage seul : le masquage des offres d'un nouveau mois est fait au changement
+        // d'étape (GestionPhases), pas ici (un rechargement ne doit rien modifier)
         $offres = $offresRepository->findBy(['game' => $this->gameActif->getId()]);
-        /** @var Offre $offre */
-        foreach ($offres as $offre) {
-            $offre->setVisible(false);
-        }
-        $this->gameActif->setPause(true);
-        $this->entityManager->flush();
 
         return $this->render('maitre/phase1a.html.twig', [
             'offres' => $offres,
@@ -214,9 +227,6 @@ class MaitreController extends AbstractMaitreController
         $offres = $offresRepository->findBy(['game' => $this->gameActif->getId(), 'visible' => true]);
         $propositions = $propositionsRepository->getPropositionsPeriode($this->gameActif->getId(),
             $this->gameActif->getPeriode());
-        $this->gameActif->setPause(false);
-        //$this->gameActif->setPhase('1b');
-        $this->entityManager->flush();
         $t = [];
 
         /** @var Equipe $equipe */
@@ -264,9 +274,6 @@ class MaitreController extends AbstractMaitreController
 
         $necessite = $necessiterRolesRepository->findGame($this->gameActif->getId());
         $affecte = $utiliserRolesRepository->findGame($this->gameActif->getId());
-        $this->gameActif->setPause(true);
-        //$this->gameActif->setPhase('2a');
-        $this->entityManager->flush();
         // besoin par offre
         $tnecessiter = [];
         $toffres = [];
@@ -329,9 +336,6 @@ class MaitreController extends AbstractMaitreController
         EquipeRoleRepository $equipeRoleRepository,
         SurfaceRepository $surfaceRepository
     ): \Symfony\Component\HttpFoundation\Response {
-        $this->gameActif->setPause(false);
-        //$this->gameActif->setPhase('2b');
-        $this->entityManager->flush();
         $game = $this->gameActif->getId();
 
         $propositions = $propositionRepository->getGameValide($game);
@@ -383,83 +387,29 @@ class MaitreController extends AbstractMaitreController
     }
 
     #[Route(path: '/phase3', name: 'maitre_phase3', options: ['expose' => true])]
-    public function phase3(MedailleRepository $medailleRepository, MyEquipe $myEquipe): \Symfony\Component\HttpFoundation\Response
+    public function phase3(MedailleEquipeRepository $medailleEquipeRepository): \Symfony\Component\HttpFoundation\Response
     {
-        $this->gameActif->setPause(false);
-        //$this->gameActif->setPhase('3');
+        // Affichage seul : le calcul de fin de mois et les médailles sont faits une seule fois,
+        // au passage à l'étape 3 (GestionPhases). Recharger cette page ne recalcule plus rien.
         $t = [];
-
-        $medaillesPeriode = ['ca' => [], 'nbemployes' => [], 'resultat' => [], 'projets' => []];
-        $medaillesPeriodeMontant = ['ca' => 0, 'nbemployes' => 0, 'resultat' => 0, 'projets' => 0];
-        $statsEquipe = [];
         foreach ($this->equipes as $equipe) {
-            $myEquipe->setEquipe($equipe);
-            $myEquipe->lancerCalcul($this->gameActif);
-            $statsEquipe[$equipe->getId()] = [];
-            //sauvegarde par équipe
-            $statsEquipe[$equipe->getId()]['ca'] = $myEquipe->getStats()['ca'];
-            $statsEquipe[$equipe->getId()]['nbemployes'] = $myEquipe->getStats()['nbemployes'];
-            $statsEquipe[$equipe->getId()]['resultat'] = $myEquipe->getStats()['resultat'];
-            $statsEquipe[$equipe->getId()]['projets'] = $myEquipe->getStats()['projets'];
-
-            if ($myEquipe->getStats()['ca'] > $medaillesPeriodeMontant['ca']) {
-                $medaillesPeriodeMontant['ca'] = $myEquipe->getStats()['ca'];
-            }
-            if ($myEquipe->getStats()['nbemployes'] > $medaillesPeriodeMontant['nbemployes']) {
-                $medaillesPeriodeMontant['nbemployes'] = $myEquipe->getStats()['nbemployes'];
-            }
-            if ($myEquipe->getStats()['resultat'] > $medaillesPeriodeMontant['resultat']) {
-                $medaillesPeriodeMontant['resultat'] = $myEquipe->getStats()['resultat'];
-            }
-            if ($myEquipe->getStats()['projets'] > $medaillesPeriodeMontant['projets']) {
-                $medaillesPeriodeMontant['projets'] = $myEquipe->getStats()['projets'];
-            }
-        }
-
-        foreach ($this->equipes as $equipe) {
-
-
-            if ($statsEquipe[$equipe->getId()]['ca'] === $medaillesPeriodeMontant['ca']) {
-                $medaillesPeriode['ca'][] = $equipe;
-            }
-            if ($statsEquipe[$equipe->getId()]['nbemployes'] === $medaillesPeriodeMontant['nbemployes']) {
-                $medaillesPeriode['nbemployes'][] = $equipe;
-            }
-            if ($statsEquipe[$equipe->getId()]['resultat'] === $medaillesPeriodeMontant['resultat']) {
-                $medaillesPeriode['resultat'][] = $equipe;
-            }
-            if ($statsEquipe[$equipe->getId()]['projets'] === $medaillesPeriodeMontant['projets']) {
-                $medaillesPeriode['projets'][] = $equipe;
-            }
-
             $t[$equipe->getId()] = $equipe->getLog();
         }
 
-        //calcul des médailles
-        $medailles = $medailleRepository->findArrayCle();
-
-        foreach (array_keys($medaillesPeriode['ca']) as $key) {
-            $med = new MedailleEquipe($medaillesPeriode['ca'][$key], $medailles['ca'], $this->gameActif->getPeriode());
-            $this->entityManager->persist($med);
+        $medaillesPeriode = ['ca' => [], 'nbemployes' => [], 'resultat' => [], 'projets' => []];
+        $medaillesDuMois = $medailleEquipeRepository->createQueryBuilder('m')
+            ->join('m.equipe', 'e')
+            ->where('e.game = :game')
+            ->andWhere('m.periode = :periode')
+            ->setParameter('game', $this->gameActif->getId())
+            ->setParameter('periode', $this->gameActif->getPeriode())
+            ->getQuery()
+            ->getResult();
+        foreach ($medaillesDuMois as $medailleEquipe) {
+            $medaillesPeriode[$medailleEquipe->getMedaille()->getCle()][] = $medailleEquipe->getEquipe();
         }
-        foreach (array_keys($medaillesPeriode['nbemployes']) as $key) {
-            $med2 = new MedailleEquipe($medaillesPeriode['nbemployes'][$key], $medailles['nbemployes'],
-                $this->gameActif->getPeriode());
-            $this->entityManager->persist($med2);
-        }
-        foreach (array_keys($medaillesPeriode['resultat']) as $key) {
-            $med3 = new MedailleEquipe($medaillesPeriode['resultat'][$key], $medailles['resultat'],
-                $this->gameActif->getPeriode());
-            $this->entityManager->persist($med3);
-        }
-        foreach (array_keys($medaillesPeriode['projets']) as $key) {
-            $med4 = new MedailleEquipe($medaillesPeriode['projets'][$key], $medailles['projets'],
-                $this->gameActif->getPeriode());
-            $this->entityManager->persist($med4);
-        }
-        $this->entityManager->flush();
 
         return $this->render('maitre/phase3.html.twig',
-            ['log' => $t, 'equipes' => $this->equipes, 'medailles' => $medaillesPeriode, 'medaillesPeriodeMontant' => $medaillesPeriodeMontant]);
+            ['log' => $t, 'equipes' => $this->equipes, 'medailles' => $medaillesPeriode]);
     }
 }
