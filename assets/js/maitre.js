@@ -169,3 +169,9 @@ $(document).on('change', '.valideproposition', function () {
     }
   })
 })
+
+// Bulles d'aide (ex. étape 1A : équipes à qui une offre a été attribuée).
+// Délégation : fonctionne aussi pour le contenu chargé après coup dans la page.
+$(document).on('mouseenter focus', '[data-toggle="tooltip"]', function () {
+  $(this).tooltip('show')
+})

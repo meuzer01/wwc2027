@@ -26,11 +26,14 @@
                             <td>{{ offre.typeprojet != null ? offre.typeprojet.libelle : 'Erreur' }}</td>
                             <td>{{ offre.prixmin }} € - {{ offre.prixmax }} €</td>
                             <td>
-                                {# Mois précédents où l'offre a été proposée aux joueurs #}
+                                {# Mois précédents où l'offre a été proposée aux joueurs.
+                                   Seul le mois est affiché ; les équipes attributaires (jusqu'à 7) sont dans une bulle au survol.
+                                   Noms échappés deux fois : la bulle interprète le HTML. #}
                                 {% for mois, attributaires in historique[offre.id] ?? [] %}
-                                    <span class="badge {{ attributaires is empty ? 'badge-secondary' : 'badge-info' }} mb-1"
-                                          title="{{ attributaires is empty ? 'Proposé, non attribué' : 'Attribué à : ' ~ attributaires|join(', ') }}">
-                                        {{ calendrier[mois] ?? mois }}{% if attributaires is not empty %} → {{ attributaires|join(', ') }}{% endif %}
+                                    <span class="badge {{ attributaires is empty ? 'badge-secondary' : 'badge-info' }} mb-1 bulle-historique"
+                                          data-toggle="tooltip" data-html="true" data-placement="top"
+                                          title="{{ attributaires is empty ? 'Proposé, non attribué' : '<strong>Attribué à :</strong><br>' ~ attributaires|map(n => n|e)|join('<br>') }}">
+                                        {{ calendrier[mois] ?? mois }}
                                     </span>
                                 {% else %}
                                     <span class="text-muted small">Jamais proposé</span>
