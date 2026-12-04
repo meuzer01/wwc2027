@@ -206,7 +206,7 @@ class MaitreController extends AbstractMaitreController
     }
 
     #[Route(path: '/phase1a', name: 'maitre_phase1a', options: ['expose' => true])]
-    public function phase1a(OffreRepository $offresRepository): \Symfony\Component\HttpFoundation\Response
+    public function phase1a(OffreRepository $offresRepository, PropositionRepository $propositionRepository): \Symfony\Component\HttpFoundation\Response
     {
         // Affichage seul : le masquage des offres d'un nouveau mois est fait au changement
         // d'étape (GestionPhases), pas ici (un rechargement ne doit rien modifier)
@@ -214,6 +214,8 @@ class MaitreController extends AbstractMaitreController
 
         return $this->render('maitre/phase1a.html.twig', [
             'offres' => $offres,
+            // Mois où chaque offre a déjà été proposée (et à qui elle a été attribuée)
+            'historique' => $propositionRepository->historiqueOffres($this->gameActif->getId(), $this->gameActif->getPeriode()),
         ]);
     }
 

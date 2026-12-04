@@ -70,4 +70,37 @@ class PropositionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+
+    /**
+     * Historique des offres déjà proposées aux joueurs lors des mois précédents.
+     * Une offre rendue visible un mois donne une proposition par équipe, datée de ce mois.
+     *
+     * @return array<int, array<int, string[]>> [id offre => [mois => noms des équipes à qui
+     *                                          le projet a été attribué]]
+     */
+    public function historiqueOffres(int $gameId, int $periodeCourante): array
+    {
+        $lignes = $this->createQueryBuilder('p')
+            ->select('IDENTITY(p.offre) AS offre', 'p.periode', 'p.etatproposition', 'p.decline', 'e.nom')
+            ->innerJoin('p.offre', 'o')
+            ->innerJoin('p.equipe', 'e')
+            ->where('o.game = :game')
+            ->andWhere('p.periode < :periode')
+            ->setParameters(['game' => $gameId, 'periode' => $periodeCourante])
+            ->orderBy('p.periode', 'ASC')
+            ->addOrderBy('e.nom', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        $historique = [];
+        foreach ($lignes as $ligne) {
+            $historique[$ligne['offre']][$ligne['periode']] ??= [];
+            // Attribuée : l'équipe a répondu (decline = 1 dans ce modèle) et le maître a validé
+            if ($ligne['decline'] && $ligne['etatproposition'] === 'V') {
+                $historique[$ligne['offre']][$ligne['periode']][] = $ligne['nom'];
+            }
+        }
+
+        return $historique;
+    }
 }

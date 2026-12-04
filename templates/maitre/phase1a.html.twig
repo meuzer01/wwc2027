@@ -1,3 +1,4 @@
+{% set calendrier = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
 
 <div class="row">
     <div class="col-sm-12">
@@ -12,6 +13,7 @@
                         <th>Offre</th>
                         <th>Type</th>
                         <th>Budget</th>
+                        <th>Déjà proposé</th>
                         <th></th>
                     </tr>
                     </thead>
@@ -23,6 +25,17 @@
                                 }})</td>
                             <td>{{ offre.typeprojet != null ? offre.typeprojet.libelle : 'Erreur' }}</td>
                             <td>{{ offre.prixmin }} € - {{ offre.prixmax }} €</td>
+                            <td>
+                                {# Mois précédents où l'offre a été proposée aux joueurs #}
+                                {% for mois, attributaires in historique[offre.id] ?? [] %}
+                                    <span class="badge {{ attributaires is empty ? 'badge-secondary' : 'badge-info' }} mb-1"
+                                          title="{{ attributaires is empty ? 'Proposé, non attribué' : 'Attribué à : ' ~ attributaires|join(', ') }}">
+                                        {{ calendrier[mois] ?? mois }}{% if attributaires is not empty %} → {{ attributaires|join(', ') }}{% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted small">Jamais proposé</span>
+                                {% endfor %}
+                            </td>
                             <td>
                                 {% if offre.visible == true %}
                                     <a href="#" class="btn btn-danger visibiliteOffre" data-offre="{{ offre.id }}" data-visibilite="M">Offre visible, la masquer</a>
