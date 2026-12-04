@@ -1,0 +1,82 @@
+<tr>
+	<th colspan="2">Charges</th>
+	<th colspan="2">Produits</th>
+</tr>
+<tr>
+	<td style="width:25%;">Charges courantes</td>
+	<td style="width:25%; text-align:right">{{ equipe.cumulCharge|format_monetaire|raw }}</td>
+	<td style="width:25%;">Chiffre d'affaires</td>
+	<td style="width:25%; text-align:right">{{ equipe.cumulCa|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td>Charges de location de matériel</td>
+	<td style="text-align:right">{{ equipe.cumulLocation|format_monetaire|raw }}</td>
+	<td colspan="2"></td>
+</tr>
+<tr>
+	<td>Charges de personnel</td>
+	<td style="text-align:right">{{ equipe.cumulPersonnel|format_monetaire|raw }}</td>
+	<td colspan="2"></td>
+</tr>
+<tr>
+	<td>Charges de personnel extérieur</td>
+	<td style="text-align:right">{{ equipe.cumulFreelance|format_monetaire|raw }}</td>
+	<td colspan="2"></td>
+</tr>
+
+<tr>
+	<td>Impôts</td>
+	<td style="text-align:right">{{ equipe.cumulImpots|format_monetaire|raw }}</td>
+	<td colspan="2"></td>
+</tr>
+<tr>
+	<td>Amortissement</td>
+	<td style="text-align:right">{{ equipe.cumulAmortissement|format_monetaire|raw }}</td>
+	<td colspan="2"></td>
+</tr>
+<tr>
+	<td>Intérêts</td>
+	<td style="text-align:right">{{ equipe.cumulInterets|format_monetaire|raw }}</td>
+	<td colspan="2"></td>
+</tr>
+<tr>
+	<td>Total des charges</td>
+	<td style="text-align:right">{{ equipe.totalCharge|format_monetaire|raw }}</td>
+	<td>Total des produits</td>
+	<td style="text-align:right">{{ equipe.totalProduit|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td>Résultat (si bénéfice)</td>
+	<td style="text-align:right">
+		{% set diff = equipe.totalCharge - equipe.totalProduit %}
+		{% if diff <0 %}
+			{{ diff|abs|format_monetaire|raw }}
+		{% endif %}
+	</td>
+	<td>Résultat (si perte)</td>
+	<td style="text-align:right">
+		{% if diff >=0 %}
+			{{ diff|abs|format_monetaire|raw }}
+		{% endif %}
+	</td>
+</tr>
+<tr>
+	<td>Total général</td>
+	<td style="text-align:right">
+		{% if diff <0 %}
+			{% set sum = equipe.totalCharge + diff|abs %}
+			{{ sum|abs|format_monetaire|raw }}
+		{% else %}
+			{{ equipe.totalCharge|format_monetaire|raw }}
+		{% endif %}
+	</td>
+	<td>Total général</td>
+	<td style="text-align:right">
+		{% if diff >=0 %}
+			{% set sum = equipe.totalProduit + diff|abs %}
+			{{ sum|abs|format_monetaire|raw }}
+		{% else %}
+			{{ equipe.totalProduit|format_monetaire|raw }}
+		{% endif %}
+	</td>
+</tr>

@@ -1,0 +1,139 @@
+@import "~bootstrap/scss/bootstrap";
+@import "materialadmin.css";
+@import "font-awesome.min.css";
+@import "material-design-iconic-font.min.css";
+
+body {
+  font-family: 'Ubuntu', sans-serif;
+}
+
+#cardtimer {
+  text-align: right;
+  height: 98px;
+}
+
+.clignotant {
+  animation: cligno 2s infinite;
+
+}
+
+@keyframes cligno {
+  0% {
+    background: rgba(255, 22, 22, 0.4);
+  }
+  50% {
+    background: rgba(255, 22, 22, 0)
+  }
+  100% {
+    background: rgba(255, 22, 22, 0.4);
+  }
+}
+
+
+/* supprime la marge de gauche quand il n'y a pas le menu de gauche */
+#base {
+
+  padding-left: 0px;
+}
+
+.nonclick {
+  cursor: default;
+}
+
+.da-form {
+  background-color: #caf0ee;
+}
+
+
+/* efface pour l'instant le menu de gauche */
+#menubar {
+  display: none;
+}
+
+/* efface le bouton pour sortir le menu de gauche */
+#menugauche {
+  display: none;
+
+}
+
+.style-accent-bright {
+
+  background-color: #F88;
+}
+
+.style-perso-blue {
+
+  background: #327dae;
+  color: #fff;
+}
+
+.style-perso-gris {
+  background: #91aaaa;
+  color: #fff;
+}
+
+.style-perso-gris .btn-link {
+  color: #fff;
+}
+
+.style-perso-red {
+  color: #d21312;
+  font-weight: bold;
+}
+
+.style-perso-vert {
+  background-color: #59c49d;
+  font-weight: bold;
+}
+
+.style-perso-jaune {
+
+  background-color: #eeb63f;
+  color: white;
+}
+
+.style-perso-jaune .btn-link {
+  color: white;
+}
+
+.style-perso-pourpre {
+  background-color: #5e1741;
+  color: white;
+}
+
+.style-perso-pourpre .btn-link {
+  color: white;
+}
+
+.style-perso-turquoise {
+  background-color: #52bac8;
+  color: white;
+}
+
+.style-perso-rouille {
+
+  background-color: #e8534f;
+  color: white;
+}
+
+.error {
+  background-color: #f5c6cb;
+}
+
+.success {
+  background-color: #c3e6cb;
+}
+
+.confirm {
+  font-style: italic;
+}
+
+.retourEtudiant {
+  font-style: italic;
+  color:darkred;
+}
+
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+  background-color: #20567a;
+}
+

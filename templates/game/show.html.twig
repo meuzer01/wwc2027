@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Game{% endblock %}
+
+{% block body %}
+    <h1>Game</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ game.id }}</td>
+            </tr>
+            <tr>
+                <th>Periode</th>
+                <td>{{ game.periode }}</td>
+            </tr>
+            <tr>
+                <th>Nbpoints</th>
+                <td>{{ game.nbpoints }}</td>
+            </tr>
+            <tr>
+                <th>Nbpointsmax</th>
+                <td>{{ game.nbpointsmax }}</td>
+            </tr>
+            <tr>
+                <th>Nbequipes</th>
+                <td>{{ game.nbequipes }}</td>
+            </tr>
+            <tr>
+                <th>CoeffChargePat</th>
+                <td>{{ game.coeffChargePat }}</td>
+            </tr>
+            <tr>
+                <th>CoeffChargeSalaire</th>
+                <td>{{ game.coeffChargeSalaire }}</td>
+            </tr>
+            <tr>
+                <th>Tauxdecouvert</th>
+                <td>{{ game.tauxdecouvert }}</td>
+            </tr>
+            <tr>
+                <th>LocationMateriel</th>
+                <td>{{ game.locationMateriel }}</td>
+            </tr>
+            <tr>
+                <th>MontantImpot</th>
+                <td>{{ game.montantImpot }}</td>
+            </tr>
+            <tr>
+                <th>TauxInteret</th>
+                <td>{{ game.tauxInteret }}</td>
+            </tr>
+            <tr>
+                <th>CoeffElectricite</th>
+                <td>{{ game.coeffElectricite }}</td>
+            </tr>
+            <tr>
+                <th>CoeffTelephonie</th>
+                <td>{{ game.coeffTelephonie }}</td>
+            </tr>
+            <tr>
+                <th>CoeffDeplacement</th>
+                <td>{{ game.coeffDeplacement }}</td>
+            </tr>
+            <tr>
+                <th>CoeffAutres</th>
+                <td>{{ game.coeffAutres }}</td>
+            </tr>
+            <tr>
+                <th>PenaliteMachine</th>
+                <td>{{ game.penaliteMachine }}</td>
+            </tr>
+            <tr>
+                <th>PenaliteSurface</th>
+                <td>{{ game.penaliteSurface }}</td>
+            </tr>
+            <tr>
+                <th>PenaliteFreelance</th>
+                <td>{{ game.penaliteFreelance }}</td>
+            </tr>
+            <tr>
+                <th>NbJourMois</th>
+                <td>{{ game.nbJourMois }}</td>
+            </tr>
+            <tr>
+                <th>Nompartie</th>
+                <td>{{ game.nompartie }}</td>
+            </tr>
+            <tr>
+                <th>Pause</th>
+                <td>{{ game.pause ? 'Yes' : 'No' }}</td>
+            </tr>
+            <tr>
+                <th>Active</th>
+                <td>{{ game.active ? 'Yes' : 'No' }}</td>
+            </tr>
+            <tr>
+                <th>Phase</th>
+                <td>{{ game.phase }}</td>
+            </tr>
+            <tr>
+                <th>Timenext</th>
+                <td>{{ game.timenext }}</td>
+            </tr>
+            <tr>
+                <th>InitTresorerieDecaissement</th>
+                <td>{{ game.initTresorerieDecaissement }}</td>
+            </tr>
+            <tr>
+                <th>InitActifMateriel</th>
+                <td>{{ game.initActifMateriel }}</td>
+            </tr>
+            <tr>
+                <th>InitActifDispo</th>
+                <td>{{ game.initActifDispo }}</td>
+            </tr>
+            <tr>
+                <th>InitMateriel</th>
+                <td>{{ game.initMateriel }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('game_index') }}">back to list</a>
+
+    <a href="{{ path('game_edit', {'id': game.id}) }}">edit</a>
+
+    {{ include('game/_delete_form.html.twig') }}
+{% endblock %}

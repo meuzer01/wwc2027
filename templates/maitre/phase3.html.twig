@@ -1,0 +1,41 @@
+<!-- Nav tabs -->
+<ul class="nav nav-tabs" role="tablist">
+    {% for equipe in equipes %}
+        <li role="presentation" class="nav-item">
+            <a href="#eq_{{ equipe.id }}"
+               role="tab"
+               data-toggle="tab"
+               class="nav-link {% if loop.first %} active {% endif %}"
+            >Equipe {{ equipe.nom }}</a>
+        </li>
+    {% endfor %}
+    <li role="presentation" class="nav-item">
+        <a href="#medailles"
+           role="tab"
+           data-toggle="tab"
+           class="nav-link"
+        >Médailles</a>
+    </li>
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content">
+    {% for equipe in equipes %}
+    <div role="tabpanel" class="tab-pane {% if loop.first %} active show{% endif %}" id="eq_{{ equipe.id }}">
+        <h2>{{ equipe.nom }}</h2>
+        <pre>
+            {% if log[equipe.id] is defined %}
+            {{ log[equipe.id]|raw }}
+            {% endif %}
+        </pre>
+    </div>
+    {% endfor %}
+    <div role="tabpanel" class="tab-pane" id="medailles">
+            <ul>
+                <li>CA : {% for med in medailles.ca %}{{ med.nom }}, {% else %}Erreur{% endfor %}</li>
+                <li>employes :{% for med in medailles.nbemployes %}{{ med.nom }}, {% else %}Erreur{% endfor %}</li>
+                <li>projets : {% for med in medailles.projets %}{{ med.nom }}, {% else %}Erreur{% endfor %}</li>
+                <li>resultat :{% for med in medailles.resultat %}{{ med.nom }}, {% else %}Erreur{% endfor %}</li>
+            </ul>
+    </div>
+</div>

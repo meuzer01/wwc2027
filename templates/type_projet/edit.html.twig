@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit TypeProjet{% endblock %}
+
+{% block body %}
+    <h1>Edit TypeProjet</h1>
+
+    {{ include('_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('type_projet_index') }}" class="btn btn-default">Retour à la liste</a>
+
+    {{ include('_delete_form.html.twig') }}
+{% endblock %}

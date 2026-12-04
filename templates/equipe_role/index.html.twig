@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}EquipeRole index{% endblock %}
+
+{% block body %}
+    <h1>EquipeRole index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>NbCDD</th>
+                <th>NbEmbaucheFreelance</th>
+                <th>NbEmbaucheCDD</th>
+                <th>NbFreelance</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for equipe_role in equipe_roles %}
+            <tr>
+                <td>{{ equipe_role.id }}</td>
+                <td>{{ equipe_role.nbCDD }}</td>
+                <td>{{ equipe_role.nbEmbaucheFreelance }}</td>
+                <td>{{ equipe_role.nbEmbaucheCDD }}</td>
+                <td>{{ equipe_role.nbFreelance }}</td>
+                <td>
+                    <a href="{{ path('equipe_role_show', {'id': equipe_role.id}) }}" class="btn btn-info"><i class="fa
+                    fa-info"></i></a>
+                    <a href="{{ path('equipe_role_edit', {'id': equipe_role.id}) }}" class="btn btn-warning"> <i class="fa
+                    fa-pencil"></i></a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('equipe_role_new') }}" class="btn btn-primary">Créer un nouveau role d'équipe</a>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Surface{% endblock %}
+
+{% block body %}
+    <h1>Create new Surface</h1>
+
+    {{ include('_form.html.twig') }}
+
+    <a href="{{ path('surface_index') }}" class="btn btn-default">Retour à la liste</a>
+{% endblock %}

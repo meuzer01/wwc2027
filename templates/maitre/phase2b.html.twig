@@ -1,0 +1,128 @@
+<!-- Nav tabs -->
+<ul class="nav nav-tabs" role="tablist">
+    {% for equipe in equipes %}
+        <li role="presentation" class="nav-item">
+            <a href="#eq_{{ equipe.id }}"
+               role="tab"
+               data-toggle="tab"
+               class="nav-link {% if loop.first %} active {% endif %}"
+            >Equipe {{ equipe.nom }}</a>
+        </li>
+    {% endfor %}
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content">
+    {% for equipe in equipes %}
+        <div role="tabpanel" class="tab-pane {% if loop.first %} active show{% endif %}" id="eq_{{ equipe.id }}">
+            <h2>{{ equipe.nom }}</h2>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Offre</th>
+                    {% for role in roles %}
+                        <th>{{ role.libelle }}</th>
+                    {% endfor %}
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>
+                        Tâche Récurrente
+                    </td>
+                    {% for role in roles %}
+                        <td>{{ trecurrente[role.id] }} jr(s)</td>
+                    {% endfor %}
+                </tr>
+
+                {% for proposition in propositions|filter(proposition => proposition.equipe.id == equipe.id) %}
+                    {% set deadline = proposition.periode + proposition.offre.deadline %}
+                    {% if deadline > gameActif.periode %}
+                        <tr>
+                            <td>
+                                <a href="{{ proposition.offre.fichier }}" target="_blank" title="PDF"> {{ proposition.offre.titre }}</a>
+                            </td>
+                            {% for role in roles %}
+                                <td>
+                                    <span id="confirm_{{ role.id }}_{{ proposition.id }}" class="retourEtudiant">{{ utiliser[equipe.id][proposition.id][role.id].nbjourtravailprevu }} jour(s)
+                                    </span><br>
+                                    déjà {{ utiliser[equipe.id][proposition.id][role.id].nbfait }} jour(s) de fait
+                                    sur {{ necessiter[proposition.offre.id][role.id] }}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endif %}
+                {% else %}
+                    <tr>
+                        <td colspan="{{ roles|length+1 }}">Pas de projet en cours</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th>Capacité</th>
+                    {% for role in roles %}
+                        <th><span id="capacite_{{ role.id }}_{{ equipe.id }}">
+                                {{ ((rolesEquipes[equipe.id][role.id].nbEmbaucheCDD +rolesEquipes[equipe.id][role.id]
+                                .nbCDD) * 20) + rolesEquipes[equipe.id][role.id].nbEmbaucheFreelance  }}
+				            </span> jr(s)</th>
+                    {% endfor %}
+                </tr>
+                </tfoot>
+            </table>
+            <br><br>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Poste</th>
+                    <th>Salarié</th>
+                    <th>Freelance</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for role in roles %}
+                    <tr>
+                        <th>{{ role.libelle }}</th>
+                        <td>
+                            <span id="confirm_{{ role.id }}_cdd_{{ equipe.id }}" class="retourEtudiant" data-nbCdd="{{ rolesEquipes[equipe.id][role.id].nbEmbaucheCDD }}">
+                                {{ rolesEquipes[equipe.id][role.id].nbEmbaucheCDD }} employé(s)
+				            </span>
+                            <br>
+                            {{ role.salaireCDD }} € / mois <br/>
+                                                  Ils ont {{ rolesEquipes[equipe.id][role.id].nbCDD }} salarié(s)
+                        </td>
+                        <td>
+                            <span id="confirm_{{ role.id }}_free_{{ equipe.id }}" class="retourEtudiant">
+                                {{ rolesEquipes[equipe.id][role.id].nbEmbaucheFreelance }} employé(s)
+				            </span>
+                            <br/>
+                            {{ role.salaireFreelance }} € / jour
+                        </td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <th>Locaux</th>
+                    <td>
+                        <span id="confirm_surface_{{ equipe.id }}" class="retourEtudiant">
+                                {{ equipe.surface.display }}
+				            </span>
+                        <br/>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Matériel</th>
+                    <td>
+                        {% if equipe != null %}
+                            <span id="confirm_materiel_{{ equipe.id }}" class="retourEtudiant">
+                                {{ equipe.achatMateriel }} machine(s) supplémentaire(s)
+				            </span><br>
+                            {{ equipe.game.locationMateriel }} €/ matériel (vous possédez {{ equipe.materiel }} machine(s), et vous louez {{ equipe.materielLoue }} machine(s))
+                        {% endif %}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+    {% endfor %}
+</div>

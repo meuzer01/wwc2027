@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Welcome!{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css?family=Ubuntu&display=swap" rel="stylesheet">
+    {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+    {% endblock %}
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
+    <link rel="icon" sizes="32x32" href="{{ asset('favicon-32.png') }}" type="image/png">
+    <link rel="icon" sizes="64x64" href="{{ asset('favicon-64.png') }}" type="image/png">
+    <link rel="icon" sizes="96x96" href="{{ asset('favicon-96.png') }}" type="image/png">
+    <link rel="icon" sizes="196x196" href="{{ asset('favicon-196.png') }}" type="image/png">
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="apple-touch-icon" sizes="60x60" href="{{ asset('apple-touch-icon-60x60.png') }}">
+    <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('apple-touch-icon-76x76.png') }}">
+    <link rel="apple-touch-icon" sizes="114x114" href="{{ asset('apple-touch-icon-114x114.png') }}">
+    <link rel="apple-touch-icon" sizes="120x120" href="{{ asset('apple-touch-icon-120x120.png') }}">
+    <link rel="apple-touch-icon" sizes="144x144" href="{{ asset('apple-touch-icon-144x144.png') }}">
+    <meta name="msapplication-TileImage" content="{{ asset('favicon-144.png') }}">
+    <meta name="msapplication-TileColor" content="#FFFFFF">
+</head>
+<body>
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+    <a class="navbar-brand" href="#"><img src="{{ asset('logo_wwc_v2.svg') }}" width="50px"></a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsExampleDefault" aria-controls="navbarsExampleDefault" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarsExampleDefault">
+        <ul class="navbar-nav mr-auto">
+            <li class="nav-item active">
+                <a class="nav-link" href="{% if is_granted('ROLE_MAITRE') %}{{ path('maitre') }}{% else %}{{ path
+                    ('joueur') }}{% endif %}">Home / Jeu</a>
+            </li>
+            {% if is_granted('ROLE_JOUEUR') %}
+            <li class="nav-item">
+                <a class="nav-link" href="{{ asset('documents/presentationgenerale.pdf') }}">Documentation</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ path('aide_memoire') }}">Aide mémoire</a>
+            </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('joueur_config') }}">Paramètres</a>
+                </li>
+            {% endif %}
+            {% if is_granted('ROLE_MAITRE') %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-toggle="dropdown"
+                       aria-haspopup="true" aria-expanded="false">Gestion</a>
+                    <div class="dropdown-menu" aria-labelledby="dropdown01">
+                        <a class="dropdown-item" href="{{ path('game_index') }}">Jeu</a>
+                        <a class="dropdown-item" href="{{ path('admin') }}">Administration</a>
+{#                        <a class="dropdown-item" href="{{ path('offre_index') }}">Offres</a>#}
+{#                        <a class="dropdown-item" href="{{ path('equipe_index') }}">Equipes</a>#}
+{#                        <a class="dropdown-item" href="{{ path('user_index') }}">Utilisateurs</a>#}
+                    </div>
+                </li>
+            {% endif %}
+            {% if is_granted('ROLE_JOUEUR') or is_granted('ROLE_MAITRE') %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_logout') }}"
+                       target="_blank">Déconnexion</a>
+                </li>
+            {% endif %}
+        </ul>
+
+    </div>
+</nav>
+
+<main role="main" class="container-fluid">
+    <br>
+    {% block body %}{% endblock %}
+</main>
+{% block javascripts %}
+    <script src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
+    <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
+    {{ encore_entry_script_tags('app') }}
+{% endblock %}
+</body>
+</html>

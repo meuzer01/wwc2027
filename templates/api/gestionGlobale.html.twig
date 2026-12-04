@@ -1,0 +1,73 @@
+<table class="table">
+    <tr>
+        <td>Poste</td>
+        <td>Salarié</td>
+        <td>Freelance</td>
+    </tr>
+    {% for role in roles %}
+        <tr>
+            <td>{{ role.libelle }}</td>
+            <td>
+                <div class="input-group mb-3">
+                    <input type="number" class="form-control changeglobal da-form" data-role="{{ role.id }}"
+                           data-type="cdd" value="{{ rolesEquipes[role.id].nbEmbaucheCDD }}">
+                    <div class="input-group-append">
+                        <span class="input-group-text" id="basic-addon2">salarié(s)</span>
+                    </div>
+                </div>
+                {{ role.salaireCDD }} € / mois<br/>
+                                      Vous avez {{ rolesEquipes[role.id].nbCDD }} salarié(s)<br>
+                <span id="confirm_{{ role.id }}_cdd_{{ equipe.id }}" class="confirm">
+					Vous avez saisi : {{ rolesEquipes[role.id].nbEmbaucheCDD }} employé(s)
+				</span>
+            </td>
+            <td>
+                <div class="input-group mb-3">
+                    <input type="number" class="form-control changeglobal da-form" data-role="{{ role.id }}" data-type="free" value="{{ rolesEquipes[role.id].nbEmbaucheFreelance }}">
+                    <div class="input-group-append">
+                        <span class="input-group-text" id="basic-addon2">jour(s)</span>
+                    </div>
+                </div>
+
+                {{ role.salaireFreelance }} € / jour<br>
+                <span id="confirm_{{ role.id }}_free_{{ equipe.id }}" class="confirm">
+					Vous avez saisi : {{ rolesEquipes[role.id].nbEmbaucheFreelance }} jour(s)
+				</span>
+            </td>
+        </tr>
+    {% endfor %}
+    <tr>
+        <td>Locaux</td>
+        <td>
+            <select class="form-control da-form changeliste" data-type="surface" data-role="surface">
+                {% for option in options %}
+                    <option value="{{ option.id }}" {% if equipe.surface is defined and equipe.surface != null %}{% if equipe.surface.id == option.id %} selected {% endif %}{% endif %}>{{ option.libelle }}
+                        | {{ option.description }} | {{ option.tarif }} €
+                    </option>
+                {% endfor %}
+            </select>
+        </td>
+    </tr>
+    <tr>
+        <td>Matériel</td>
+        <td>
+            {% if equipe != null %}
+                <div class="input-group mb-3">
+                    <input type="text"
+                           class="form-control changeglobal da-form"
+                           data-role="0"
+                           max="100"
+                           data-type="materiel" value="{{ equipe.achatMateriel }}">
+                    <div class="input-group-append">
+                        <span class="input-group-text" id="basic-addon2">machine(s)</span>
+                    </div>
+                </div>
+                {{ equipe.game.locationMateriel }} €/ matériel (vous possédez {{ equipe.materiel }} machine(s), et
+                vous louez {{ equipe.materielLoue }} machine(s))<br>
+                <span id="confirm_materiel_{{ equipe.id }}" class="confirm">
+					Vous avez saisi : {{ equipe.achatMateriel }} machine(s)
+				</span>
+            {% endif %}
+        </td>
+    </tr>
+</table>

@@ -1,0 +1,5 @@
+{% if field.value %}
+    <a href="{{ asset(field.customOptions.all.base_path ~ field.value) }}" target="_blank">Voir fichier</a>
+{% else %}
+    --
+{% endif %}

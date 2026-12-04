@@ -1,0 +1,8 @@
+<div class="row">
+{% for medaille in medailles %}
+<div class="col-md-4 col-sm-6">
+    <img src="{{ asset('img/'~medaille.medaille.image) }}"><br>
+    {{ medaille.medaille.nom }} <span class="badge badge-primary">Mois {{ medaille.periode|mois }}</span>
+</div>
+{% endfor %}
+</div>

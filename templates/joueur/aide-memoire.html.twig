@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-underline">
+                <div class="card-head">
+                    <header>Aide Mémoire</header>
+                </div>
+                <div class="card-body">
+                    <h2>Ressources Humaines</h2>
+                    <table class="table table-striped">
+                        {% for role in equipe.roles %}
+                            <tr>
+                                <td>Nb de {{ role.role.libelle }}</td>
+                                <td>{{ role.nbCDD }}</td>
+                                <td>Un {{ role.role.libelle }} peut travailler {{ game.nbJourMois }} jour(s) sur une période</td>
+                            </tr>
+                        {% endfor %}
+                        <tr>
+                            <td>nb d'ordinateurs</td>
+                            <td>{{ equipe.materiel }} ordi achetés et {{ equipe.materielLoue }} ordi loués</td>
+                            <td>prévoir 1 ordinateur par employé pour pouvoir travailler à plein temps</td>
+                        </tr>
+                        <tr>
+                            <td>surface de l'entreprise (en nombre de place)</td>
+                            {% if equipe.surface != null %}
+                                <td>{{ equipe.surface.libelle }}</td>
+                            {% else %}
+                                <td> - </td>
+                            {% endif %}
+                            <td>prévoir {% for surface in surfaces %}{{ surface.display }}{% endfor %}</td>
+                        </tr>
+                    </table>
+
+
+
+                    <h2>Trésorerie et charges</h2>
+                    <table class="table table-striped">
+                        <tr>
+                            <td>disponibilités ou découvert bancaire</td>
+                            <td>{{ equipe.tresorerieSoldeFinal|format_monetaire|raw }}</td>
+                            <td>solde de votre trésorerie</td>
+                        </tr>
+
+                        <tr>
+                            <td>electricité</td>
+                            <td>{{ game.coeffElectricite }} * Nb salariés</td>
+                            <td>facture de la période précédente à titre indicatif</td>
+                        </tr>
+
+                        <tr>
+                            <td>telephonie</td>
+                            <td>{{ game.coeffTelephonie }} * Nb salariés</td>
+                            <td>facture de la période précédente à titre indicatif</td>
+                        </tr>
+
+                        <tr>
+                            <td>deplacement</td>
+                            <td>{{ game.coeffDeplacement }} * Nb salariés</td>
+                            <td>facture de la période précédente à titre indicatif</td>
+                        </tr>
+
+                        <tr>
+                            <td>charges diverses</td>
+                            <td>{{ game.coeffAutres }} * Nb salariés</td>
+                            <td>autres charges de la période précédente à titre indicatif</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block title %}
+Aide mémoire
+{% endblock %}
+

@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}User index{% endblock %}
+
+{% block body %}
+    <h1>User index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Login</th>
+                <th>Email</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <a href="{{ path('user_show', {'id': user.id}) }}" class="btn btn-info"><i class="fa
+                    fa-info"></i></a>
+                    <a href="{{ path('user_edit', {'id': user.id}) }}" class="btn btn-warning"> <i class="fa
+                    fa-pencil"></i></a>
+                    <form method="post" action="{{ path('user_password', {'user': user.id}) }}" style="display:inline"
+                          onsubmit="return confirm('Générer et envoyer un nouveau mot de passe à cet utilisateur ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('init_password' ~ user.id) }}">
+                        <button class="btn btn-danger" title="Réinitialiser le mot de passe"><i class="fa fa-magic"></i></button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('user_new') }}">Create new</a>
+{% endblock %}

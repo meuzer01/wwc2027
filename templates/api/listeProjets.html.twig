@@ -1,0 +1,47 @@
+{% if propositions is defined %}
+    <thead>
+    <tr>
+        <th>Projet</th>
+        {% for role in roles %}
+            <th>{{ role.libelle }}</th>
+        {% endfor %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for recu in recurrentes %}
+        <tr style="background-color: lightblue; ">
+            <td>{{ recu.titre }}</td>
+            {% for role in roles %}
+                <td>{{ trecurrente[recu.id][role.id] }} jr(s)</td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+
+    {% for proposition in propositions %}
+        {% if proposition.offre != null %}
+            {% set deadline = proposition.periode + proposition.offre.deadline %}
+        {% else %}
+            {% set deadline = 99 %}
+        {% endif %}
+        {% if deadline > gameActif.periode and proposition.offre != null %}
+            <tr>
+                <td><a href="{{ proposition.offre.fichier }}" target="_blank"
+                       title="PDF"> {{ proposition.offre.titre }}</a></td>
+                {% for role in roles %}
+                    <td><input data-proposition="{{ proposition.id }}" data-role="{{ role.id }}" type="number"
+                               value="{{ utiliser[proposition.id][role.id].nbjourtravailprevu }}"
+                               class="form-control champprojet da-form">
+                        déjà {{ utiliser[proposition.id][role.id].nbfait }} jour(s) de fait
+                        sur {{ necessiter[proposition.offre.id][role.id] }}. <br>
+                        <span id="confirm_{{ role.id }}_{{ proposition.id }}" class="confirm">
+					Vous avez saisi : {{ utiliser[proposition.id][role.id].nbjourtravailprevu }} jour(s)
+				</span>
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endif %}
+    {% endfor %}
+    </tbody>
+{% else %}
+    Pas de propositions
+{% endif %}

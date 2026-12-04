@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Surface{% endblock %}
+
+{% block body %}
+    <h1>Surface</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ surface.id }}</td>
+            </tr>
+            <tr>
+                <th>Libelle</th>
+                <td>{{ surface.libelle }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ surface.description }}</td>
+            </tr>
+            <tr>
+                <th>Tarif</th>
+                <td>{{ surface.tarif }}</td>
+            </tr>
+            <tr>
+                <th>CapaciteMaximal</th>
+                <td>{{ surface.capaciteMaximal }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('surface_index') }}" class="btn btn-default">Retour à la liste</a>
+
+    <a href="{{ path('surface_edit', {'id': surface.id}) }}">edit</a>
+
+    {{ include('_delete_form.html.twig') }}
+{% endblock %}

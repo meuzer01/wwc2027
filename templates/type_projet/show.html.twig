@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TypeProjet{% endblock %}
+
+{% block body %}
+    <h1>TypeProjet</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ type_projet.id }}</td>
+            </tr>
+            <tr>
+                <th>Libelle</th>
+                <td>{{ type_projet.libelle }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('type_projet_index') }}" class="btn btn-default">Retour à la liste</a>
+
+    <a href="{{ path('type_projet_edit', {'id': type_projet.id}) }}">edit</a>
+
+    {{ include('_delete_form.html.twig') }}
+{% endblock %}

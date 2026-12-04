@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}EquipeRole{% endblock %}
+
+{% block body %}
+    <h1>EquipeRole</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ equipe_role.id }}</td>
+            </tr>
+            <tr>
+                <th>NbCDD</th>
+                <td>{{ equipe_role.nbCDD }}</td>
+            </tr>
+            <tr>
+                <th>NbEmbaucheFreelance</th>
+                <td>{{ equipe_role.nbEmbaucheFreelance }}</td>
+            </tr>
+            <tr>
+                <th>NbEmbaucheCDD</th>
+                <td>{{ equipe_role.nbEmbaucheCDD }}</td>
+            </tr>
+            <tr>
+                <th>NbFreelance</th>
+                <td>{{ equipe_role.nbFreelance }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('equipe_role_index') }}">back to list</a>
+
+    <a href="{{ path('equipe_role_edit', {'id': equipe_role.id}) }}">edit</a>
+
+    {{ include('equipe_role/_delete_form.html.twig') }}
+{% endblock %}

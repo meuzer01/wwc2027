@@ -1,0 +1,33 @@
+{% if propositions is defined %}
+    {% for proposition in propositions %}
+        <div class="row">
+            <div class="col-sm-12">
+                <h2>{{ proposition.offre.titre }}</h2>
+                <p>{{ proposition.offre.descriptioncourte|raw }}</p>
+                {% if proposition.etatproposition == 'V' %}
+                    <h3><span class="label label-success">Votre proposition est acceptée.</span></h3>
+
+                    <h3>Voici les conditions du contrat :</h3>
+                    {% set fin = game.periode+proposition.offre.deadline-1 %}
+                    <p>votre proposition a été accepté (rappel: {{ proposition.prix }} €
+                       dont {% set accompte = proposition.prix/3 %} {{ accompte|number_format(2) }} € d'acompte, solde
+                       au livrable, livrable à la période <strong>{{ fin }}</strong>)</p>
+                    <h4>attention le temps réel de développement sera le suivant:</h4>
+
+                    {% for role in roles %}
+                        <p>{{ role.libelle }} : {{ necessiter[proposition.offre.id][role.id] }} jours (vous aviez
+                                              estimé {{ utiliser[proposition.id][role.id].nbestime }} jours)</p>
+                    {% endfor %}
+
+                    {% elseif proposition.etatproposition == 'R' or proposition.etatproposition == 'P' %}
+                        <h3><span class="label label-warning"> Votre proposition a été refusée. </span>
+{#                            {{ Commentaires }}#}
+                        </h3>
+                    {% endif %}
+                <hr>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    Pas de propositions
+{% endif %}

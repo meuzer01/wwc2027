@@ -1,0 +1,46 @@
+<tr>
+	<th colspan="2">Actif</th>
+	<th colspan="2">Passif</th>
+</tr>
+<tr>
+	<td style="width:25%;">Matériel</td>
+	<td style="width:25%;text-align:right">{{ equipe.actifMateriel|format_monetaire|raw }}</td>
+	<td style="width:25%;">Capital Social</td>
+	<td style="width:25%;text-align:right">{{ equipe.passifCapital|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td>Créances</td>
+	<td style="text-align:right">{{ equipe.actifCreance|format_monetaire|raw }}</td>
+	<td>Résultat</td>
+	<td style="text-align:right">{{ equipe.passifResultat|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td>Disponibilités</td>
+	<td style="text-align:right">{{ equipe.actifDispo|format_monetaire|raw }}</td>
+	<td>Dettes financières</td>
+	<td style="text-align:right">{{ equipe.passifDetteFinanciere|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td></td>
+	<td></td>
+	<td>Dettes fournisseurs</td>
+	<td style="text-align:right">{{ equipe.passifDetteFournisseurs|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td></td>
+	<td></td>
+	<td>Dettes fiscales et sociales</td>
+	<td style="text-align:right">{{ equipe.passifDetteFiscales|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td></td>
+	<td></td>
+	<td>Découvert bancaire</td>
+	<td style="text-align:right">{{ equipe.passifDecouvert|format_monetaire|raw }}</td>
+</tr>
+<tr>
+	<td></td>
+	<td style="text-align:right">{{ equipe.actifTotal|format_monetaire|raw }}</td>
+	<td></td>
+	<td style="text-align:right">{{ equipe.passifTotal|format_monetaire|raw }}</td>
+</tr>

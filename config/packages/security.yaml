@@ -1,0 +1,49 @@
+security:
+    enable_authenticator_manager: true
+
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+#    encoders:
+#        App\Entity\User:
+#            algorithm: auto
+
+    # https://symfony.com/doc/current/security.html#where-do-users-come-from-user-providers
+    providers:
+        # used to reload user from session & other features (e.g. switch_user)
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        main:
+            #anonymous: lazy
+            #guard:
+            lazy: true
+            custom_authenticator:
+                - App\Security\LoginAuthenticator
+            logout:
+                path: app_logout
+                # where to redirect after logout
+                # target: app_any_route
+
+            # activate different ways to authenticate
+            # https://symfony.com/doc/current/security.html#firewalls-authentication
+
+            # https://symfony.com/doc/current/security/impersonating_user.html
+            # switch_user: true
+
+    # Easy way to control access for large sections of your site
+    # Note: Only the *first* access control that matches will be used
+    access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        # Espace maître : jeu, administration, gestion des parties et des utilisateurs
+        - { path: ^/maitre, roles: ROLE_MAITRE }
+        # API réservée au maître (pilotage de la partie)
+        - { path: ^/api/(decision|visibilite|game_maitre|setFinPhase), roles: ROLE_MAITRE }
+        # Espace et API joueur
+        - { path: ^/api, roles: ROLE_JOUEUR }
+        - { path: ^/joueur, roles: ROLE_JOUEUR }
+        - { path: ^/aide-memoire, roles: ROLE_JOUEUR }

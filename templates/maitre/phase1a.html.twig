@@ -1,0 +1,40 @@
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card card-underline">
+            <div class="card-head">
+                <header>Phase 1A. Visibilité des offres pour la période</header>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>Offre</th>
+                        <th>Type</th>
+                        <th>Budget</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    {% for offre in offres %}
+                        <tr>
+                            <td><a href="{{ asset('documents/'~offre.fichier) }}" target="_blank">{{ offre.titre }}</a>
+                                (per. {{ offre
+                                .deadline
+                                }})</td>
+                            <td>{{ offre.typeprojet != null ? offre.typeprojet.libelle : 'Erreur' }}</td>
+                            <td>{{ offre.prixmin }} € - {{ offre.prixmax }} €</td>
+                            <td>
+                                {% if offre.visible == true %}
+                                    <a href="#" class="btn btn-danger visibiliteOffre" data-offre="{{ offre.id }}" data-visibilite="M">Offre visible, la masquer</a>
+                                {% else %}
+                                    <a href="#" class="btn btn-success visibiliteOffre" data-offre="{{ offre.id }}" data-visibilite="A">Offre masquée, la rendre visible</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

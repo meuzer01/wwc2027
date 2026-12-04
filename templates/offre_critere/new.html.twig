@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New OffreCritere{% endblock %}
+
+{% block body %}
+    <h1>Create new OffreCritere</h1>
+
+    {{ include('_form.html.twig') }}
+
+    <a href="{{ path('offre_critere_index') }}" class="btn btn-default">Retour à la liste</a>
+{% endblock %}

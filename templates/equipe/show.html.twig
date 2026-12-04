@@ -1,0 +1,202 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Equipe{% endblock %}
+
+{% block body %}
+    <h1>Equipe</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ equipe.id }}</td>
+            </tr>
+            <tr>
+                <th>Nom</th>
+                <td>{{ equipe.nom }}</td>
+            </tr>
+            <tr>
+                <th>Materiel</th>
+                <td>{{ equipe.materiel }}</td>
+            </tr>
+            <tr>
+                <th>MaterielLoue</th>
+                <td>{{ equipe.materielLoue }}</td>
+            </tr>
+            <tr>
+                <th>AchatMateriel</th>
+                <td>{{ equipe.achatMateriel }}</td>
+            </tr>
+            <tr>
+                <th>Produit_ca</th>
+                <td>{{ equipe.produitCa }}</td>
+            </tr>
+            <tr>
+                <th>Benefice</th>
+                <td>{{ equipe.benefice }}</td>
+            </tr>
+            <tr>
+                <th>Log</th>
+                <td>{{ equipe.log|raw }}</td>
+            </tr>
+            <tr>
+                <th>MaterielAmortir</th>
+                <td>{{ equipe.materielAmortir }}</td>
+            </tr>
+            <tr>
+                <th>Actif_materiel</th>
+                <td>{{ equipe.actifMateriel }}</td>
+            </tr>
+            <tr>
+                <th>Actif_creance</th>
+                <td>{{ equipe.actifCreance }}</td>
+            </tr>
+            <tr>
+                <th>Actif_dispo</th>
+                <td>{{ equipe.actifDispo }}</td>
+            </tr>
+            <tr>
+                <th>Actif_total</th>
+                <td>{{ equipe.actifTotal }}</td>
+            </tr>
+            <tr>
+                <th>Passif_capital</th>
+                <td>{{ equipe.passifCapital }}</td>
+            </tr>
+            <tr>
+                <th>Passif_resultat</th>
+                <td>{{ equipe.passifResultat }}</td>
+            </tr>
+            <tr>
+                <th>Passif_dette_financiere</th>
+                <td>{{ equipe.passifDetteFinanciere }}</td>
+            </tr>
+            <tr>
+                <th>Passif_dette_fournisseurs</th>
+                <td>{{ equipe.passifDetteFournisseurs }}</td>
+            </tr>
+            <tr>
+                <th>Passif_dette_fiscales</th>
+                <td>{{ equipe.passifDetteFiscales }}</td>
+            </tr>
+            <tr>
+                <th>Passif_decouvert</th>
+                <td>{{ equipe.passifDecouvert }}</td>
+            </tr>
+            <tr>
+                <th>Passif_total</th>
+                <td>{{ equipe.passifTotal }}</td>
+            </tr>
+            <tr>
+                <th>Charges_courantes</th>
+                <td>{{ equipe.chargesCourantes }}</td>
+            </tr>
+            <tr>
+                <th>Charges_location</th>
+                <td>{{ equipe.chargesLocation }}</td>
+            </tr>
+            <tr>
+                <th>Charges_personnel</th>
+                <td>{{ equipe.chargesPersonnel }}</td>
+            </tr>
+            <tr>
+                <th>Charges_freelances</th>
+                <td>{{ equipe.chargesFreelances }}</td>
+            </tr>
+            <tr>
+                <th>Charges_impot</th>
+                <td>{{ equipe.chargesImpot }}</td>
+            </tr>
+            <tr>
+                <th>Charges_amortissements</th>
+                <td>{{ equipe.chargesAmortissements }}</td>
+            </tr>
+            <tr>
+                <th>Charges_interet</th>
+                <td>{{ equipe.chargesInteret }}</td>
+            </tr>
+            <tr>
+                <th>Tresorerie_solde_initial</th>
+                <td>{{ equipe.tresorerieSoldeInitial }}</td>
+            </tr>
+            <tr>
+                <th>Tresorerie_encaissement</th>
+                <td>{{ equipe.tresorerieEncaissement }}</td>
+            </tr>
+            <tr>
+                <th>Tresorerie_decaissement</th>
+                <td>{{ equipe.tresorerieDecaissement }}</td>
+            </tr>
+            <tr>
+                <th>Tresorerie_solde_final</th>
+                <td>{{ equipe.tresorerieSoldeFinal }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_charge</th>
+                <td>{{ equipe.cumulCharge }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_location</th>
+                <td>{{ equipe.cumulLocation }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_personnel</th>
+                <td>{{ equipe.cumulPersonnel }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_freelance</th>
+                <td>{{ equipe.cumulFreelance }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_interets</th>
+                <td>{{ equipe.cumulInterets }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_impots</th>
+                <td>{{ equipe.cumulImpots }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_amortissement</th>
+                <td>{{ equipe.cumulAmortissement }}</td>
+            </tr>
+            <tr>
+                <th>Cumul_ca</th>
+                <td>{{ equipe.cumulCa }}</td>
+            </tr>
+            <tr>
+                <th>Total_charge</th>
+                <td>{{ equipe.totalCharge }}</td>
+            </tr>
+            <tr>
+                <th>Total_produit</th>
+                <td>{{ equipe.totalProduit }}</td>
+            </tr>
+            <tr>
+                <th>GraphCa</th>
+                <td>{{ equipe.graphCa }}</td>
+            </tr>
+            <tr>
+                <th>GraphNbprojets</th>
+                <td>{{ equipe.graphNbprojets }}</td>
+            </tr>
+            <tr>
+                <th>Graph_Nbsalaries</th>
+                <td>{{ equipe.graphNbsalaries }}</td>
+            </tr>
+            <tr>
+                <th>GraphResultat</th>
+                <td>{{ equipe.graphResultat }}</td>
+            </tr>
+            <tr>
+                <th>Couleur</th>
+                <td>{{ equipe.couleur }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('equipe_index') }}">back to list</a>
+
+    <a href="{{ path('equipe_edit', {'id': equipe.id}) }}">edit</a>
+
+    {{ include('_delete_form.html.twig') }}
+{% endblock %}

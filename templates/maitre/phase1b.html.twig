@@ -1,0 +1,45 @@
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card card-underline">
+            <div class="card-head">
+                <header>Phase 1B. Offres en cours</header>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Offre</th>
+                        {% for equipe in equipes %}
+                            <th>{{ equipe.nom }}</th>
+                        {% endfor %}
+                    </tr>
+                    </thead>
+                    {% for offre in offres %}
+                        <tr>
+                            <td>{{ offre.titre }}</td>
+                            {% for equipe in equipes %}
+                                {% if propositions[equipe.id][offre.id] != null %}
+                                    {% if propositions[equipe.id][offre.id].decline == true %}
+                                        <td id="rep_{{ equipe.id }}_{{ offre.id }}"
+                                            class="success">Proposition acceptée ({{propositions[equipe.id][offre.id]
+                                            .prix }} €, {{ propositions[equipe.id][offre.id].typeprojet != null ?
+                                            propositions[equipe.id][offre.id].typeprojet.libelle : ''}})
+                                        </td>
+                                    {% else %}
+                                        <td id="rep_{{ equipe.id }}_{{ offre.id }}"
+                                            class="error">Proposition déclinée
+                                        </td>
+                                    {% endif %}
+                                    {#                                    {% endif %}#}
+                                {% else %}
+                                    <td>Erreur</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

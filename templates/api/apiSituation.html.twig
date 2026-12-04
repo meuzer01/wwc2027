@@ -1,0 +1,64 @@
+<!-- Nav tabs -->
+<ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item">
+        <a href="#bilan" role="tab"
+           data-toggle="tab"
+           class="nav-link active">Bilan</a>
+    </li>
+    <li class="nav-item">
+        <a href="#resultat" role="tab"
+           data-toggle="tab"
+           class="nav-link">
+            Compte de résultat</a>
+    </li>
+    <li class="nav-item">
+        <a href="#tab_tresorerie"
+           role="tab"
+           data-toggle="tab"
+           class="nav-link">Trésorerie</a>
+    </li>
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content">
+    <div role="tabpanel" class="tab-pane active show" id="bilan">
+        <h2>Bilan</h2>
+        <table class="table table-bordered no-margin">
+            <thead>
+            <tr>
+                <th colspan="2">Actif</th>
+                <th colspan="2">Passif</th>
+            </tr>
+            </thead>
+            <tbody>
+            {{ include('Include/tableauBilan.html.twig') }}
+            </tbody>
+        </table>
+    </div>
+    <div role="tabpanel" class="tab-pane" id="resultat">
+        <h2>Compte de résultat</h2>
+        <table class="table table-bordered no-margin">
+            <thead>
+            <tr>
+                <th colspan="2">Charges</th>
+                <th colspan="2">Produits</th>
+            </tr>
+            </thead>
+            <tbody>
+            {{ include('Include/tableauResultat.html.twig') }}
+            </tbody>
+        </table>
+        <br/>
+        <br/>
+    </div>
+    <div role="tabpanel" class="tab-pane" id="tab_tresorerie">
+        <h2>Trésorerie</h2>
+        <table class="table table-bordered no-margin">
+            <tbody>
+            {{ include('Include/tableauTresorerie.html.twig') }}
+            </tbody>
+        </table>
+        <br/>
+        <br/>
+    </div>
+</div>

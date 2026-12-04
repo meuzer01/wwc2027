@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Surface index{% endblock %}
+
+{% block body %}
+    <h1>Surface index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Libelle</th>
+                <th>Description</th>
+                <th>Tarif</th>
+                <th>CapaciteMaximal</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for surface in surfaces %}
+            <tr>
+                <td>{{ surface.id }}</td>
+                <td>{{ surface.libelle }}</td>
+                <td>{{ surface.description }}</td>
+                <td>{{ surface.tarif }}</td>
+                <td>{{ surface.capaciteMaximal }}</td>
+                <td>
+                    <a href="{{ path('surface_show', {'id': surface.id}) }}" class="btn btn-info"><i class="fa
+                    fa-info"></i></a>
+                    <a href="{{ path('surface_edit', {'id': surface.id}) }}" class="btn btn-warning"> <i class="fa
+                    fa-pencil"></i></a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('surface_new') }}" class="btn btn-primary">Créer une nouvelle surface</a>
+{% endblock %}

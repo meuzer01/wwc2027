@@ -1,0 +1,178 @@
+<h2>Chiffre d'affaires</h2>
+<div  id="first"><canvas id="chartCA" width="400" height="200"></canvas></div>
+<h2>Nombre de projets</h2>
+<div id="second"><canvas id="chartProjet" width="400" height="200"></canvas></div>
+<h2>Nombre de salariés</h2>
+<div  id="third"><canvas id="chartCDD" width="400" height="200"></canvas></div>
+<h2>Résultats</h2>
+<div  id="four"><canvas id="chartResultats" width="400" height="200"></canvas></div>
+
+<script type="text/javascript">
+	var ctx = document.getElementById("chartCA");
+	var myChart = new Chart(ctx, {
+		type: 'line',
+		data: {
+			labels: [{% for i in 1 .. gameActif.periode+1 %} "{{ i|mois }}"{% if not loop.last %},{% endif %} {% endfor %}],
+			datasets: [
+				{% for g in equipes %}
+				{
+					label: "{{ g.nom }}",
+					fill: false,
+					tension: 0,
+					backgroundColor: "{{ g.couleur }}40",
+					borderColor: "{{ g.couleur }}",
+					borderCapStyle: 'butt',
+					borderDash: [],
+					borderDashOffset: 0.0,
+					borderJoinStyle: 'miter',
+					pointBorderColor: "{{ g.couleur }}",
+					pointBackgroundColor: "#fff",
+					pointBorderWidth: 1,
+					pointHoverRadius: 2,
+					pointHoverBackgroundColor: "rgba(75,192,192,1)",
+					pointHoverBorderColor: "rgba(220,220,220,1)",
+					pointHoverBorderWidth: 2,
+					pointRadius: 1,
+					pointHitRadius: 5,
+					data: {{ g.graphCa }}
+				}{% if not loop.last %},{% endif %}
+				{% endfor %}
+			]
+		},
+		options: {
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero:true
+					}
+				}]
+			}
+		}
+	});
+
+	var ctx2 = document.getElementById("chartProjet");
+	var myChart2 = new Chart(ctx2, {
+		type: 'line',
+		data: {
+			labels: [{% for i in 1 .. gameActif.periode+1 %} "{{ i|mois }}"{% if not loop.last %},{% endif %} {% endfor %}],
+			datasets: [
+				{% for g in equipes %}
+				{
+					label: "{{ g.nom }}",
+					fill: false,
+					tension: 0,
+					backgroundColor: "{{ g.couleur }}40",
+					borderColor: "{{ g.couleur }}",
+					borderCapStyle: 'butt',
+					borderDash: [],
+					borderDashOffset: 0.0,
+					borderJoinStyle: 'miter',
+					pointBorderColor: "{{ g.couleur }}",
+					pointBackgroundColor: "#fff",
+					pointBorderWidth: 1,
+					pointHoverRadius: 2,
+					pointHoverBackgroundColor: "rgba(75,192,192,1)",
+					pointHoverBorderColor: "rgba(220,220,220,1)",
+					pointHoverBorderWidth: 2,
+					pointRadius: 1,
+					pointHitRadius: 5,
+					data: {{ g.graphNbprojets }}
+				}{% if not loop.last %},{% endif %}
+				{% endfor %}
+			]
+		},
+		options: {
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero:true
+					}
+				}]
+			}
+		}
+	});
+
+	var ctx3 = document.getElementById("chartCDD");
+	var myChart3 = new Chart(ctx3, {
+		type: 'line',
+		data: {
+			labels: [{% for i in 1 .. gameActif.periode+1 %} "{{ i|mois }}"{% if not loop.last %},{% endif %} {% endfor %}],
+			datasets: [
+				{% for g in equipes %}
+				{
+					label: "{{ g.nom }}",
+					fill: false,
+					tension: 0,
+					backgroundColor: "{{ g.couleur }}40",
+					borderColor: "{{ g.couleur }}",
+					borderCapStyle: 'butt',
+					borderDash: [],
+					borderDashOffset: 0.0,
+					borderJoinStyle: 'miter',
+					pointBorderColor: "{{ g.couleur }}",
+					pointBackgroundColor: "#fff",
+					pointBorderWidth: 1,
+					pointHoverRadius: 2,
+					pointHoverBackgroundColor: "rgba(75,192,192,1)",
+					pointHoverBorderColor: "rgba(220,220,220,1)",
+					pointHoverBorderWidth: 2,
+					pointRadius: 1,
+					pointHitRadius: 5,
+					data: {{ g.graphNbsalaries }}
+				}{% if not loop.last %},{% endif %}
+				{% endfor %}
+			]
+		},
+		options: {
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero:true
+					}
+				}]
+			}
+		}
+	});
+
+	var ctx4 = document.getElementById("chartResultats");
+	var myChart4 = new Chart(ctx4, {
+		type: 'line',
+		data: {
+			labels: [{% for i in 1 .. gameActif.periode+1 %} "{{ i|mois }}"{% if not loop.last %},{% endif %} {% endfor %}],
+			datasets: [
+				{% for g in equipes %}
+				{
+					label: "{{ g.nom }}",
+					fill: false,
+					tension: 0,
+					backgroundColor: "{{ g.couleur }}40",
+					borderColor: "{{ g.couleur }}",
+					borderCapStyle: 'butt',
+					borderDash: [],
+					borderDashOffset: 0.0,
+					borderJoinStyle: 'miter',
+					pointBorderColor: "{{ g.couleur }}",
+					pointBackgroundColor: "#fff",
+					pointBorderWidth: 1,
+					pointHoverRadius: 2,
+					pointHoverBackgroundColor: "rgba(75,192,192,1)",
+					pointHoverBorderColor: "rgba(220,220,220,1)",
+					pointHoverBorderWidth: 2,
+					pointRadius: 1,
+					pointHitRadius: 5,
+					data: {{ g.graphResultat }}
+				}{% if not loop.last %},{% endif %}
+				{% endfor %}
+			]
+		},
+		options: {
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero:true
+					}
+				}]
+			}
+		}
+	});
+</script>

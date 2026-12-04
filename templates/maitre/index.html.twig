@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Maître du jeu{% endblock %}
+
+{% block body %}
+    <h1><span id="btn-periode">{{ gameActif.periodeTexte }}</span></h1>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-underline">
+                <div class="card-header">
+                    {% if gameActif.phase == '1a' %}
+                        {{ include('maitre/nav.html.twig', {
+                            visible: 'none',
+                            hrefPrecedent: '',
+                            phaseprecedente: '',
+                            titre: 'Phase 1A. Création de "l\'appel d\'offre". (joueurs en pause)',
+                            phasesuivante: '1b',
+                            hrefSuivant: path('maitre_phase1b')
+                        }) }}
+                    {% elseif gameActif.phase == '1b' %}
+                        {{ include('maitre/nav.html.twig', {
+                            visible: 'show',
+                            hrefPrecedent: path('maitre_phase1a'),
+                            phaseprecedente: '1a',
+                            titre: 'Phase 1B. "propositions" des joueurs (joueurs en play), fin indiqué pour : ',
+                            phasesuivante: '2a',
+                            hrefSuivant: path('maitre_phase2a')
+                        }) }}
+                    {% elseif gameActif.phase == '2a' %}
+                        {{ include('maitre/nav.html.twig', {
+                            visible: 'show',
+                            hrefPrecedent: path('maitre_phase1b'),
+                            phaseprecedente: '1b',
+                            titre: 'Phase 2A. "Résultats de la consultation" (joueurs en pause), fin indiqué pour :',
+                            phasesuivante: '2b',
+                            hrefSuivant: path('maitre_phase2b')
+                        }) }}
+                    {% elseif gameActif.phase == '2b' %}
+                        {{ include('maitre/nav.html.twig', {
+                            visible: 'show',
+                            hrefPrecedent: path('maitre_phase2a'),
+                            phaseprecedente: '2a',
+                            titre: 'Phase 2B. "Affectation des ressources" (joueurs en play), fin indiqué pour : ',
+                            phasesuivante: '3',
+                            hrefSuivant: path('maitre_phase3')
+                        }) }}
+                    {% elseif gameActif.phase == 3 %}
+                        {{ include('maitre/nav.html.twig', {
+                            visible: 'none',
+                            hrefPrecedent: '',
+                            phaseprecedente: '',
+                            titre: 'Phase 3. "Résultats de la période" (joueurs en play), fin indiqué pour : ',
+                            phasesuivante: '1a',
+                            hrefSuivant: path('maitre_phase1a')
+                        }) }}
+                    {% endif %}
+
+
+                </div>
+                <div class="card-body" id="maitre-body">
+                    {% if gameActif.phase == '1a' %}
+                        {{ render(controller(
+                            'App\\Controller\\MaitreController::phase1a'
+                        )) }}
+                    {% elseif gameActif.phase == '1b' %}
+                        {{ render(controller(
+                            'App\\Controller\\MaitreController::phase1b'
+                        )) }}
+                    {% elseif gameActif.phase == '2a' %}
+                        {{ render(controller(
+                            'App\\Controller\\MaitreController::phase2a'
+                        )) }}
+                    {% elseif gameActif.phase == '2b' %}
+                        {{ render(controller(
+                            'App\\Controller\\MaitreController::phase2b'
+                        )) }}
+                    {% elseif gameActif.phase == 3 %}
+                        {{ render(controller(
+                            'App\\Controller\\MaitreController::phase3'
+                        )) }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('maitre') }}
+{% endblock %}

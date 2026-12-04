@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Game index{% endblock %}
+
+{% block body %}
+    <h1>Game index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Periode</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for game in games %}
+            <tr>
+                <td>{{ game.id }}</td>
+                <td>
+                    <a href="{{ path('game_show', {'id': game.id}) }}" class="btn btn-info"><i class="fa
+                    fa-info"></i></a>
+                    <a href="{{ path('game_edit', {'id': game.id}) }}">edit</a>
+                    <form method="post" action="{{ path('init_game', {'game': game.id}) }}" style="display:inline"
+                          onsubmit="return confirm('Réinitialiser complètement cette partie ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('init_game' ~ game.id) }}">
+                        <button class="btn btn-link p-0">Init</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="29">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('game_new') }}">Create new</a>
+{% endblock %}

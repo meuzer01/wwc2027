@@ -1,0 +1,23 @@
+<div class="row">
+    <div class="col-sm-2">
+        <button class="btn btn-block btn-primary"
+                id="btn-precedent"
+                style="display:{{ visible }};"
+                data-href="{{ hrefPrecedent }}"
+                data-phaseprecedente="{{ phaseprecedente }}"
+        >
+            << Précédent
+        </button>
+    </div>
+    <div class="col-sm-6" id="btn-titre">{{ titre }}</div>
+    <div class="col-sm-2"><input type="text" class="form-control" value="{{ 'now'|date_modify("+1 hour")|date('H:i')
+        }}" id="btn-heure"></div>
+    <div class="col-sm-2">
+        <button class="btn btn-block btn-primary"
+                id="btn-suivant"
+                data-phasesuivante="{{ phasesuivante }}"
+                data-href="{{ hrefSuivant }}">
+            Suivant >>
+        </button>
+    </div>
+</div>

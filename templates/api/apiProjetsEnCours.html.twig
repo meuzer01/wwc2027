@@ -1,0 +1,47 @@
+<table class="table">
+    <thead>
+    <tr>
+        <th>Proposition</th>
+        <th>Début du projet</th>
+        <th>Projet à rendre</th>
+        {% for role in roles %}
+            <th>{{ role.libelle }}</th>
+        {% endfor %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for proposition in propositions %}
+        {% if game.phase == 3 %}
+            {% if proposition.offre != null %}
+                {% set reste = (proposition.periode+proposition.offre.deadline) - game.periode -1 %}
+            {% else %}
+                {% set reste = 99 %}
+            {% endif %}
+        {% else %}
+            {% if proposition.offre != null %}
+                {% set reste = (proposition.periode+proposition.offre.deadline) - game.periode %}
+            {% else %}
+                {% set reste = 99 %}
+            {% endif %}
+        {% endif %}
+
+        <tr {% if reste <= 0 %} style="background-color: #cccccc" {% set reste = 0 %} {% endif %}>
+            {% if proposition.offre != null %}
+                <td>{{ proposition.offre.titre }}</td>
+                <td>{{ proposition.periode|mois }}</td>
+                {% set fin = proposition.periode + proposition.offre.deadline-1 %}
+                <td>{{ fin|mois }} {% if reste == 0 %}(projet terminé) {% else %}(reste {{ reste }} mois){% endif %}</td>
+                {% for role in roles %}
+                    <td>{{ UtiliserRole[proposition.id][role.id].nbfait }} fait
+                        (reste {% set reste = NecessiterRoles[proposition.offre.id][role.id]-UtiliserRole[proposition.id][role.id].nbfait %} {{ reste }}
+                        jrs à faire sur {{ NecessiterRoles[proposition.offre.id][role.id] }} prevu(s))
+                    </td>
+                {% endfor %}
+            {% else %}
+                <td>Erreur offre inconnue</td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+

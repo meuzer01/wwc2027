@@ -1,0 +1,87 @@
+{% if offres is defined %}
+<!-- Nav tabs -->
+<ul class="nav nav-tabs" role="tablist">
+	{% for proposition in offres %}
+		<li role="presentation" class="nav-item">
+			<a href="#of_{{ proposition.id }}"
+			   role="tab"
+			   data-toggle="tab"
+			   class="nav-link {% if loop.first %} active {% endif %}"
+			>Offre {{ loop.index }}</a>
+		</li>
+	{% endfor %}
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content">
+	{% for proposition in offres %}
+		<div role="tabpanel" class="tab-pane {% if loop.first %} active show{% endif %}" id="of_{{ proposition.id }}">
+			<h2>{{ proposition.offre.titre }}</h2>
+			<p>{{ proposition.offre.descriptioncourte|raw }}</p>
+			<p><a href="{{ asset('documents/'~proposition.offre.fichier) }}" target="_blank" title="PDF">
+					Informations complémentaires</a></p>
+			<div class="row">
+				<div class="col-sm-6" data-etatdepart="{{ proposition.id }}">
+				</div>
+				<div class="col-sm-6">
+					Nous répondons à cette offre <label class="radio-inline radio-styled">
+						<input data-valeur="1" class="affectlisteoffreschoix"
+						       type="radio" {% if proposition.decline==1 %} checked="checked" {% endif %}
+						       data-proposition="{{ proposition.id }}" name="candidate{{ proposition.id }}"
+						       value="option{{ proposition.id }}"><span>Oui</span>
+					</label>
+					<label class="radio-inline radio-styled">
+						<input data-valeur="0" class="affectlisteoffreschoix"
+						       type="radio" {% if proposition.decline==0 %} checked="checked" {% endif %}
+						       data-proposition="{{ proposition.id }}" name="candidate{{ proposition.id }}"
+						       value="option{{ proposition.id }}"><span>Non</span>
+					</label>
+				</div>
+			</div>
+			<div class="parametrage" {% if proposition.decline==0 %} style="display:none" {% endif %}>
+				<form class="form">
+					<div class="form-group">
+						<div class="input-group">
+							<div class="input-group-content">
+								<input type="number" class="form-control da-form changeoffre" id="fr_prix"
+								       data-proposition="{{ proposition.id }}" data-champ="prix"
+								       value="{{ proposition.prix }}">
+								<p class="confirmsaisie" id="confirm_prix_{{ proposition.id }}"></p>
+							</div>
+							<span class="input-group-addon"> €</span>
+						</div>
+
+						<label for="fr_prix">Proposition de prix</label>
+					</div>
+					<div class="form-group">
+						<select class="form-control da-form changeliste" id="fr_typeprojet"
+						        data-proposition="{{ proposition.id }}" data-champ="typeprojet">
+							<option value="">Choisir le type</option>
+							{% for tp in typeProjets %}
+								<option value="{{ tp.id }}" {% if proposition.typeprojet != null and proposition.typeprojet.id == tp.id %} selected {% endif %}>{{ tp.libelle }}</option>
+							{% endfor %}
+						</select>
+						<label for="fr_typeprojet">Type de projet</label>
+					</div>
+					{% for role in roles %}
+						<div class="form-group">
+							<div class="input-group">
+								<div class="input-group-content">
+									<input type="number" class="form-control da-form changeoffre"
+									       id="fr_role_{{ role.id }}" data-proposition="{{ proposition.id }}"
+									       data-champ="role-{{ role.id }}"
+									       value="{{ utiliser[proposition.id][role.id] }}">
+								</div>
+								<span class="input-group-addon"> jours</span>
+							</div>
+							<label for="fr_role_{{ role.id }}">{{ role.libelle }}</label>
+						</div>
+					{% endfor %}
+				</form>
+			</div>
+		</div>
+	{% endfor %}
+</div>
+{% else %}
+Pas d'offres
+{% endif %}

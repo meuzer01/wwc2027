@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Equipe index{% endblock %}
+
+{% block body %}
+    <h1>Equipe index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nom</th>
+                <th>Couleur</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for equipe in equipes %}
+            <tr>
+                <td>{{ equipe.id }}</td>
+                <td>{{ equipe.nom }}</td>
+                <td>{{ equipe.couleur }}</td>
+                <td>
+                    <a href="{{ path('equipe_show', {'id': equipe.id}) }}" class="btn btn-info"><i class="fa
+                    fa-info"></i></a>
+                    <a href="{{ path('equipe_edit', {'id': equipe.id}) }}" class="btn btn-warning"> <i class="fa
+                    fa-pencil"></i></a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('equipe_new') }}" class="btn btn-primary">Créer une nouvelle équipe</a>
+{% endblock %}

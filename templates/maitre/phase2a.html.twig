@@ -1,0 +1,48 @@
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card card-underline">
+            <div class="card-head">
+                <header>Décision par rapport aux propositions des équipes</header>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Offre</th>
+                        {% for equipe in equipes %}
+                            <th colspan="2">{{ equipe.nom }}</th>
+                        {% endfor %}
+                    </tr>
+                    </thead>
+                    {% for offre in offres %}
+                        <tr>
+                            <th><a href="#" title="{{ offre.typeprojet.libelle }} {{ offre.prixmin }} € - {{ offre
+                                .prixmax }} €">{{ offre.titre }}</a></th>
+                            {% for equipe in equipes %}
+                                {% if toffres[offre.id][equipe.id].decline is defined and toffres[offre.id][equipe.id].decline == 1 %}
+                                    <td>
+                                        {{ toffres[offre.id][equipe.id].prix|number_format(2, ',', ' ') }} €
+                                    </td>
+                                    <td>
+                                        <input class="valideproposition" name="etat_{{ toffres[offre.id][equipe.id].id
+                                        }}" data-proposition="{{  toffres[offre.id][equipe.id].id }}" type="radio"
+                                               value="V"
+                                               {% if  toffres[offre.id][equipe.id].etatProposition == 'V' %}checked{% endif %}>
+                                        Acceptée
+                                        <input class="valideproposition" name="etat_{{ toffres[offre.id][equipe.id]
+                                        .id }}" data-proposition="{{  toffres[offre.id][equipe.id].id }}"
+                                               value="R"
+                                               type="radio" {% if toffres[offre.id][equipe.id].etatProposition == 'R' %}checked{% endif %}> Refusée
+                                    </td>
+                                {% else %}
+                                    <td colspan="2" class="error">Déclinée</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

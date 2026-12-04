@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Configuration</h3>
+                <form class="form-horizontal" method="post">
+                    <div class="form-group">
+                        <label>Nom de votre équipe</label>
+                        <input type="text" class="form-control" name="nom_equipe" value="{{ equipe.nom }}" maxlength="100" required>
+                        <input type="hidden" name="_token" value="{{ csrf_token('config_equipe') }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block title %}Entreprise de {{ equipe.nom }}{% endblock %}
+
+

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "wwc",
+      "runtimeExecutable": "/opt/homebrew/opt/php@8.3/bin/php",
+      "runtimeArgs": ["-d", "zend.assertions=-1", "-S", "127.0.0.1:8010", "-t", "public", ".claude/router.php"],
+      "port": 8010,
+      "autoPort": false
+    }
+  ]
+}
