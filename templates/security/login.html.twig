@@ -1,38 +1,199 @@
-{% extends 'base.html.twig' %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion – WWC, World Wide Company</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
+    <style>
+        :root {
+            --vert: #44b494;
+            --vert-fonce: #2b7756;
+            --vert-ombre: #1c4f39;
+            --or: #ffc94d;
+            --texte: #f1f5f3;
+            --texte-doux: #b9c9c2;
+            --panneau: rgba(14, 24, 22, .72);
+            --bord: rgba(68, 180, 148, .55);
+            --erreur: #ff8a7a;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; }
+        body {
+            background: #0d1513; color: var(--texte);
+            font: 16px/1.5 Ubuntu, system-ui, sans-serif;
+            min-height: 100vh; overflow-x: hidden;
+        }
 
-{% block title %}Connexion – WWC{% endblock %}
+        /* ---- Fond : la 3D de l'agence, atténuée ---- */
+        .fond { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+        .fond .affiche {
+            position: absolute; inset: -30px;
+            background: #0d1513 url('{{ asset('img/accueil-agence.jpg') }}') center / cover no-repeat;
+            filter: blur(6px) saturate(.9); transform: scale(1.04);
+            animation: derive 40s ease-in-out infinite alternate;
+        }
+        .fond iframe {
+            position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+            opacity: 0; transition: opacity 2.5s ease; pointer-events: none;
+        }
+        .fond iframe.prete { opacity: 1; }
+        /* Voile : assombrit et adoucit la scène pour que le formulaire reste lisible */
+        .fond .voile {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at center, rgba(10, 18, 16, .35) 0%, rgba(10, 18, 16, .78) 70%, rgba(6, 10, 9, .95) 100%),
+                linear-gradient(180deg, rgba(10, 18, 16, .25), rgba(10, 18, 16, .55));
+            backdrop-filter: blur(1.5px);
+        }
+        @keyframes derive { from { transform: scale(1.04) translateX(-1.5%); } to { transform: scale(1.1) translateX(1.5%); } }
 
-{% block body %}
-    <div class="row">
-        <div class="col-sm-3"></div>
-        <div class="col-sm-6">
-            <form method="post">
-                {% if error %}
-                    <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                {% endif %}
+        /* ---- Écran d'accueil ---- */
+        .accueil {
+            position: relative; z-index: 1; min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2rem 16px; text-align: center;
+        }
+        .logo { width: 120px; filter: drop-shadow(0 4px 14px rgba(68, 180, 148, .45)); animation: flotte 5s ease-in-out infinite; }
+        @keyframes flotte { 50% { transform: translateY(-6px); } }
 
-                {% if app.user %}
-                    <div class="mb-3">
-                        You are logged in as {{ app.user.username }}, <a href="{{ path('app_logout') }}">Logout</a>
-                    </div>
-                {% endif %}
+        h1 {
+            font-family: 'Baloo 2', Ubuntu, sans-serif; font-weight: 800;
+            font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.05; margin: .6rem 0 0; letter-spacing: .5px;
+            /* Lettres en relief, façon titre de jeu */
+            text-shadow: 0 2px 0 var(--vert-fonce), 0 4px 0 var(--vert-ombre), 0 6px 0 #10302a, 0 10px 18px rgba(0, 0, 0, .6);
+        }
+        h1 .wwc {
+            background: linear-gradient(180deg, #8ff0cf, var(--vert));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .sous-titre {
+            font-family: 'Baloo 2', Ubuntu, sans-serif; font-weight: 600;
+            font-size: clamp(1rem, 2.4vw, 1.4rem); letter-spacing: .35em; text-transform: uppercase;
+            color: var(--or); margin: .5rem 0 0; text-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+        }
+        .accroche { max-width: 34rem; color: var(--texte-doux); margin: .9rem auto 1.6rem; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
 
-                <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
-                <label for="inputUsername">Login</label>
-                <input type="text" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" required autofocus>
-                <label for="inputPassword">Mot de passe</label>
-                <input type="password" name="password" id="inputPassword" class="form-control" required>
+        /* ---- Panneau de connexion ---- */
+        .panneau {
+            width: 100%; max-width: 380px; text-align: left;
+            background: var(--panneau); border: 2px solid var(--bord); border-radius: 18px;
+            padding: 1.5rem 1.5rem 1.25rem;
+            box-shadow: 0 0 0 6px rgba(68, 180, 148, .08), 0 18px 50px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+            backdrop-filter: blur(10px);
+            animation: apparait .8s cubic-bezier(.2, 1.2, .4, 1) both .15s;
+        }
+        @keyframes apparait { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+        .panneau h2 {
+            font-family: 'Baloo 2', Ubuntu, sans-serif; font-weight: 800; font-size: 1.25rem;
+            margin: 0 0 1rem; text-align: center; letter-spacing: .04em;
+        }
+        .champ { margin-bottom: .9rem; }
+        .champ label { display: block; font-size: .85rem; color: var(--texte-doux); margin-bottom: .3rem; }
+        .champ input {
+            width: 100%; padding: .7rem .85rem; font: inherit; color: var(--texte);
+            background: rgba(0, 0, 0, .35); border: 2px solid rgba(255, 255, 255, .12); border-radius: 10px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .champ input:focus { outline: none; border-color: var(--vert); box-shadow: 0 0 0 4px rgba(68, 180, 148, .25); }
 
-                <input type="hidden" name="_csrf_token"
-                       value="{{ csrf_token('authenticate') }}"
-                >
-                <br>
-                <button class="btn btn-lg btn-primary" type="submit">
-                    Connexion
-                </button>
-            </form>
+        /* Gros bouton « jeu » : relief, enfoncement au clic, halo qui respire */
+        .bouton {
+            display: block; width: 100%; margin-top: 1.2rem; padding: .8rem 1rem; cursor: pointer;
+            font-family: 'Baloo 2', Ubuntu, sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: .06em;
+            color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+            background: linear-gradient(180deg, #5fd0ac, var(--vert) 55%, #3aa283);
+            border: 0; border-radius: 12px;
+            box-shadow: 0 6px 0 var(--vert-ombre), 0 10px 22px rgba(0, 0, 0, .45);
+            transition: transform .08s, box-shadow .08s, filter .15s;
+            animation: halo 2.6s ease-in-out infinite;
+        }
+        .bouton:hover { filter: brightness(1.08); }
+        .bouton:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--vert-ombre), 0 4px 10px rgba(0, 0, 0, .4); }
+        .bouton:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+        @keyframes halo { 50% { box-shadow: 0 6px 0 var(--vert-ombre), 0 10px 22px rgba(0, 0, 0, .45), 0 0 26px rgba(68, 180, 148, .55); } }
 
+        .message { border-radius: 10px; padding: .6rem .8rem; margin-bottom: 1rem; font-size: .9rem; }
+        .message.erreur { background: rgba(255, 90, 70, .15); border: 1px solid rgba(255, 138, 122, .6); color: var(--erreur); }
+        .message.info { background: rgba(68, 180, 148, .12); border: 1px solid var(--bord); }
+        .message a { color: var(--or); }
+
+        .pied { margin-top: 1.6rem; font-size: .8rem; color: rgba(241, 245, 243, .45); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fond .affiche, .logo, .bouton, .panneau { animation: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="fond" aria-hidden="true">
+    <div class="affiche"></div>
+    {# La scène 3D (bannière Unity en mode vitrine) est chargée après l'affichage de la page #}
+    <iframe id="scene" title="" tabindex="-1" data-src="{{ asset('banniere/index.html') }}?vitrine"></iframe>
+    <div class="voile"></div>
+</div>
+
+<main class="accueil">
+    <img class="logo" src="{{ asset('logo_wwc_v2.svg') }}" alt="WWC">
+    <h1>Bienvenue chez <span class="wwc">WWC</span></h1>
+    <p class="sous-titre">World Wide Company</p>
+    <p class="accroche">Prenez les commandes de votre agence web : décrochez des projets, recrutez votre équipe,
+        livrez vos clients… et gardez un œil sur la trésorerie&nbsp;!</p>
+
+    <form class="panneau" method="post">
+        <h2>Connexion</h2>
+
+        {% if error %}
+            <div class="message erreur" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+        {% if app.user %}
+            <div class="message info">Vous êtes déjà connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>.
+                <a href="{{ path(is_granted('ROLE_MAITRE') ? 'maitre' : 'joueur') }}">Reprendre la partie</a> ·
+                <a href="{{ path('app_logout') }}">Se déconnecter</a></div>
+        {% endif %}
+
+        <div class="champ">
+            <label for="inputUsername">Identifiant</label>
+            <input type="text" value="{{ last_username }}" name="username" id="inputUsername" autocomplete="username" required autofocus>
         </div>
-        <div class="col-sm-3"></div>
-    </div>
-{% endblock %}
+        <div class="champ">
+            <label for="inputPassword">Mot de passe</label>
+            <input type="password" name="password" id="inputPassword" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button class="bouton" type="submit">▶&nbsp; Entrer dans l'agence</button>
+    </form>
+
+    <p class="pied">Le jeu de simulation d'entreprise</p>
+</main>
+
+<script>
+    (function () {
+        var cadre = document.getElementById('scene');
+        // La 3D n'est chargée que sur un écran assez grand, avec WebGL, et si l'utilisateur
+        // n'a pas demandé de réduire les animations ; sinon l'image fixe floutée suffit.
+        var mouvementReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var grandEcran = window.innerWidth >= 700;
+        var webgl = (function () {
+            try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+        })();
+        if (mouvementReduit || !grandEcran || !webgl) {
+            cadre.remove();
+            return;
+        }
+        window.addEventListener('message', function (e) {
+            if (e.origin === window.location.origin && e.data && e.data.type === 'wwc-vitrine-prete') {
+                cadre.classList.add('prete');
+            }
+        });
+        // Après l'affichage du formulaire : la page reste rapide même si la 3D met du temps à arriver
+        window.addEventListener('load', function () {
+            setTimeout(function () { cadre.src = cadre.dataset.src; }, 300);
+        });
+    })();
+</script>
+</body>
+</html>

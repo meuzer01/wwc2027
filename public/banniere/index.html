@@ -29,6 +29,8 @@
             background: rgba(0, 0, 0, .55); color: #fff; font: 12px sans-serif;
         }
         #visite:hover, #visite:focus-visible { background: rgba(0, 0, 0, .8); }
+        /* Vitrine (fond de la page de connexion) : rien d'autre que la scène */
+        .vitrine #chargement, .vitrine #aide-camera, .vitrine #visite { display: none !important; }
     </style>
 </head>
 <body>
@@ -41,6 +43,10 @@
 </div>
 <script src="Build/banniere.loader.js"></script>
 <script>
+    // ?vitrine : fond animé de la page de connexion (balade automatique, aucune commande)
+    var vitrine = /[?&]vitrine/.test(window.location.search);
+    if (vitrine) { document.body.classList.add('vitrine'); }
+
     var config = {
         dataUrl: "Build/banniere.data.unityweb",
         frameworkUrl: "Build/banniere.framework.js.unityweb",
@@ -57,8 +63,15 @@
         document.getElementById("progression").style.width = (100 * p) + "%";
     }).then(function (instance) {
         document.getElementById("chargement").remove();
-        montrerAide(6000);
-        document.getElementById("visite").style.display = "block";
+        if (vitrine) {
+            // La page de connexion fait apparaître la scène en fondu quand elle est prête
+            if (window.parent !== window) {
+                window.parent.postMessage({ type: "wwc-vitrine-prete" }, window.location.origin);
+            }
+        } else {
+            montrerAide(6000);
+            document.getElementById("visite").style.display = "block";
+        }
         // Accessible depuis la page WWC qui affiche la bannière (même site)
         window.unityInstance = instance;
     }).catch(function (message) {
@@ -98,7 +111,7 @@
         minuterieAide = setTimeout(function () { aide.classList.remove("visible"); }, duree);
     }
     // Réafficher l'aide quand la souris entre dans la bannière
-    canvas.addEventListener("mouseenter", function () { montrerAide(3000); });
+    canvas.addEventListener("mouseenter", function () { if (!vitrine) { montrerAide(3000); } });
 
     // La page WWC demande une relecture des données (changement d'étape annoncé en temps réel)
     window.addEventListener("message", function (event) {
