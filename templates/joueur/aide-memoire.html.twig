@@ -25,7 +25,7 @@
                         <tr>
                             <td>surface de l'entreprise (en nombre de place)</td>
                             {% if equipe.surface != null %}
-                                <td>{{ equipe.surface.libelle }}</td>
+                                <td>{{ equipe.surface ? equipe.surface.libelle : "Aucuns locaux choisis" }}</td>
                             {% else %}
                                 <td> - </td>
                             {% endif %}

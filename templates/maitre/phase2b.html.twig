@@ -104,7 +104,7 @@
                     <th>Locaux</th>
                     <td>
                         <span id="confirm_surface_{{ equipe.id }}" class="retourEtudiant">
-                                {{ equipe.surface.display }}
+                                {{ equipe.surface ? equipe.surface.display : "Aucuns locaux choisis" }}
 				            </span>
                         <br/>
                     </td>

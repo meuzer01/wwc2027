@@ -114,13 +114,11 @@ class MaitreSuiviController extends AbstractMaitreController
                 'consequence' => 'Les machines manquantes sont louées d\'office, plus une pénalité forfaitaire.',
             ],
             Penalite::SURFACE => [
-                'quand' => 'L\'équipe a plus de salariés que la capacité de ses locaux.',
+                'quand' => 'L\'équipe a plus de salariés que la capacité de ses locaux (elle a recruté sans déménager vers plus grand).',
                 'consequence' => 'Pénalité forfaitaire chaque mois tant que la situation dure.',
             ],
-            Penalite::SANS_SURFACE => [
-                'quand' => 'Aucuns locaux ne sont choisis.',
-                'consequence' => 'Loyer de dépannage (10 × la pénalité surface) plus une pénalité forfaitaire.',
-            ],
+            // Pas de fiche « aucuns locaux » : chaque équipe reçoit un local au début de la partie et ne peut
+            // ensuite que changer pour un autre, ce cas ne peut pas se produire en jeu.
         ];
     }
 
