@@ -53,113 +53,113 @@ class Equipe
     private Collection $propositions;
 
     #[ORM\Column(name: 'produit_ca', type: 'float')]
-    private int $produit_ca = 0;
+    private float $produit_ca = 0;
 
     #[ORM\Column(name: 'benefice', type: 'float')]
-    private int $benefice = 0;
+    private float $benefice = 0;
 
     #[ORM\Column(name: 'log', type: 'text')]
     private string $log = '';
 
     #[ORM\Column(name: 'materielamortir', type: 'float')]
-    private int $materielAmortir = 0;
+    private float $materielAmortir = 0;
 
     #[ORM\Column(name: 'actif_materiel', type: 'float')]
-    private int $actif_materiel = 6000;
+    private float $actif_materiel = 6000;
 
     #[ORM\Column(name: 'actif_creance', type: 'float')]
-    private int $actif_creance = 0;
+    private float $actif_creance = 0;
 
     #[ORM\Column(name: 'actif_dispo', type: 'float')]
-    private int $actif_dispo = 9000;
+    private float $actif_dispo = 9000;
 
     #[ORM\Column(name: 'actif_total', type: 'float')]
-    private int $actif_total = 0;
+    private float $actif_total = 0;
 
     #[ORM\Column(name: 'passif_capital', type: 'float')]
-    private int $passif_capital = 15000;
+    private float $passif_capital = 15000;
 
     #[ORM\Column(name: 'passif_resultat', type: 'float')]
-    private int $passif_resultat = 0;
+    private float $passif_resultat = 0;
 
     #[ORM\Column(name: 'passif_dette_financiere', type: 'float')]
-    private int $passif_dette_financiere = 0;
+    private float $passif_dette_financiere = 0;
 
     #[ORM\Column(name: 'passif_dette_fournisseurs', type: 'float')]
-    private int $passif_dette_fournisseurs = 0;
+    private float $passif_dette_fournisseurs = 0;
 
     #[ORM\Column(name: 'passif_dette_fiscales', type: 'float')]
-    private int $passif_dette_fiscales = 0;
+    private float $passif_dette_fiscales = 0;
 
     #[ORM\Column(name: 'passif_decouvert', type: 'float')]
-    private int $passif_decouvert = 0;
+    private float $passif_decouvert = 0;
 
     #[ORM\Column(name: 'passif_total', type: 'float')]
-    private int $passif_total = 0;
+    private float $passif_total = 0;
 
     #[ORM\Column(name: 'charges_courantes', type: 'float')]
-    private int $charges_courantes = 0;
+    private float $charges_courantes = 0;
 
     #[ORM\Column(name: 'charges_location', type: 'float')]
-    private int $charges_location = 0;
+    private float $charges_location = 0;
 
     #[ORM\Column(name: 'charges_personnel', type: 'float')]
-    private int $charges_personnel = 0;
+    private float $charges_personnel = 0;
 
     #[ORM\Column(name: 'charges_freelances', type: 'float')]
-    private int $charges_freelances = 0;
+    private float $charges_freelances = 0;
 
     #[ORM\Column(name: 'charges_impot', type: 'float')]
-    private int $charges_impot = 0;
+    private float $charges_impot = 0;
 
     #[ORM\Column(name: 'charges_amortissements', type: 'float')]
-    private int $charges_amortissements = 0;
+    private float $charges_amortissements = 0;
 
     #[ORM\Column(name: 'charges_interet', type: 'float')]
-    private int $charges_interet = 0;
+    private float $charges_interet = 0;
 
     #[ORM\Column(name: 'tresorerie_solde_initial', type: 'float')]
-    private int $tresorerie_solde_initial = 0;
+    private float $tresorerie_solde_initial = 0;
 
     #[ORM\Column(name: 'tresorerie_encaissement', type: 'float')]
-    private int $tresorerie_encaissement = 6000;
+    private float $tresorerie_encaissement = 6000;
 
     #[ORM\Column(name: 'tresorerie_decaissement', type: 'float')]
-    private int $tresorerie_decaissement = 15000;
+    private float $tresorerie_decaissement = 15000;
 
     #[ORM\Column(name: 'tresorerie_solde_final', type: 'float')]
-    private int $tresorerie_solde_final = 9000;
+    private float $tresorerie_solde_final = 9000;
 
     #[ORM\Column(name: 'cumul_charge', type: 'float')]
-    private int $cumul_charge = 0;
+    private float $cumul_charge = 0;
 
     #[ORM\Column(name: 'cumul_location', type: 'float')]
-    private int $cumul_location = 0;
+    private float $cumul_location = 0;
 
     #[ORM\Column(name: 'cumul_personnel', type: 'float')]
-    private int $cumul_personnel = 0;
+    private float $cumul_personnel = 0;
 
 
     #[ORM\Column(name: 'cumul_freelance', type: 'float')]
-    private int $cumul_freelance = 0;
+    private float $cumul_freelance = 0;
 
     #[ORM\Column(name: 'cumul_interets', type: 'float')]
-    private int $cumul_interets = 0;
+    private float $cumul_interets = 0;
 
     #[ORM\Column(name: 'cumul_impots', type: 'float')]
-    private int $cumul_impots = 0;
+    private float $cumul_impots = 0;
 
     #[ORM\Column(name: 'cumul_amortissement', type: 'float')]
-    private int $cumul_amortissement = 0;
+    private float $cumul_amortissement = 0;
 
     #[ORM\Column(name: 'cumul_ca', type: 'float')]
-    private int $cumul_ca = 0;
+    private float $cumul_ca = 0;
 
     #[ORM\Column(name: 'total_charge', type: 'float')]
-    private int $total_charge = 0;
+    private float $total_charge = 0;
 
     #[ORM\Column(name: 'total_produit', type: 'float')]
-    private int $total_produit = 0;
+    private float $total_produit = 0;
 
     #[ORM\Column(name: 'graph_ca', type: 'text')]
     private string $graphCa;

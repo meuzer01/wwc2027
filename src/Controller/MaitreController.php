@@ -133,6 +133,7 @@ class MaitreController extends AbstractMaitreController
             $eq->setTotalCharge(0);
             $eq->setTotalProduit(0);
             $eq->setMaterielLoue(0);
+            $eq->setAchatMateriel(0); // saisie « Matériel » (machines à louer) d'une partie précédente
             $eq->effaceLog();
             $eq->setLog('');
 
