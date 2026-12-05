@@ -79,9 +79,10 @@ class DAExtension extends AbstractExtension
 
     public function mois($mois): string
     {
-        $t = array('', 'Janvier', 'Février', 'Mars','Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre',' Décembre');
+        $t = array('', 'Janvier', 'Février', 'Mars','Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre');
 
-        return $t[$mois];
+        // Mois 13 (axe des graphiques après décembre) : on reboucle plutôt que d'échouer
+        return $t[(((int) $mois - 1) % 12) + 1] ?? '';
     }
 
     public function getName(): string

@@ -108,6 +108,7 @@ class HistoriquePartie
             'utiliser_role' => $this->lignes($c, 'utiliser_role', 'proposition_id', $idsPropositions),
             'proposition_critere' => $this->lignes($c, 'proposition_critere', 'proposition_id', $idsPropositions),
             'medaille_equipe' => $this->lignes($c, 'medaille_equipe', 'equipe_id', $idsEquipes),
+            'penalite' => $this->lignes($c, 'penalite', 'equipe_id', $idsEquipes),
         ];
     }
 
@@ -140,10 +141,20 @@ class HistoriquePartie
         $this->supprimer($c, 'proposition', 'equipe_id', $idsEquipes);
         $this->supprimer($c, 'equipe_role', 'equipe_id', $idsEquipes);
         $this->supprimer($c, 'medaille_equipe', 'equipe_id', $idsEquipes);
+        if (isset($etat['penalite'])) {
+            $this->supprimer($c, 'penalite', 'equipe_id', $idsEquipes);
+        } elseif ($idsEquipes !== []) {
+            // Sauvegarde antérieure au journal des pénalités : on retire ce qui a été calculé après ce moment
+            $c->executeStatement(
+                'DELETE FROM penalite WHERE equipe_id IN (?) AND periode >= ?',
+                [$idsEquipes, ($etat['game']['phase'] ?? '') === '3' ? (int) $etat['game']['periode'] + 1 : (int) $etat['game']['periode']],
+                [Connection::PARAM_INT_ARRAY, \PDO::PARAM_INT]
+            );
+        }
 
         // ... puis on réinsère les lignes sauvegardées, avec leurs identifiants d'origine (parents d'abord)
-        foreach (['proposition', 'utiliser_role', 'proposition_critere', 'equipe_role', 'medaille_equipe'] as $table) {
-            foreach ($etat[$table] as $ligne) {
+        foreach (['proposition', 'utiliser_role', 'proposition_critere', 'equipe_role', 'medaille_equipe', 'penalite'] as $table) {
+            foreach ($etat[$table] ?? [] as $ligne) {
                 $c->insert($table, $ligne);
             }
         }

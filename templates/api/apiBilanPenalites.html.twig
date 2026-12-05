@@ -1,0 +1,52 @@
+{% set calendrier = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
+{% set mois = calendrier[((game.periode - 1) % 12) + 1]|lower %}
+<style>
+    .bilan-arbitre { border-radius: .5rem; padding: 1rem 1.25rem; margin-bottom: 1rem; position: relative; overflow: hidden; }
+    .bilan-arbitre.sifflet { background: #fff4e6; border: 2px solid #f08c00; }
+    .bilan-arbitre.sans-faute { background: #ebfbee; border: 2px solid #2f9e44; }
+    .bilan-arbitre .gros { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .bilan-arbitre .embleme { font-size: 2.4rem; animation: bilan-tampon .6s cubic-bezier(.2, 1.6, .4, 1) both; display: inline-block; }
+    .bilan-arbitre .total { margin-left: auto; background: #e03131; color: #fff; border-radius: 2rem; padding: .2rem .9rem; font-size: 1.3rem; white-space: nowrap; }
+    .bilan-arbitre ul { list-style: none; padding: 0; margin: .75rem 0 0; }
+    .bilan-arbitre li { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; border-top: 1px dashed rgba(0,0,0,.15); }
+    .bilan-arbitre li .ico { font-size: 1.3rem; }
+    .bilan-arbitre li .montant { margin-left: auto; font-weight: 700; color: #c92a2a; white-space: nowrap; }
+    .bilan-arbitre details { margin-top: .25rem; }
+    .bilan-arbitre summary { cursor: pointer; color: #495057; font-size: .9rem; }
+    @keyframes bilan-tampon { from { transform: scale(2.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .bilan-arbitre .embleme { animation: none; } }
+</style>
+{% if penalites is empty %}
+    <div class="bilan-arbitre sans-faute" role="status">
+        <div class="gros"><span class="embleme" aria-hidden="true">🏅</span> Mois de {{ mois }} sans faute !</div>
+        <p class="mb-0">Aucune pénalité : l'application n'a pas eu à intervenir dans votre gestion ce mois-ci. Bravo !</p>
+    </div>
+{% else %}
+    <div class="bilan-arbitre sifflet" role="status">
+        <div class="gros">
+            <span class="embleme" aria-hidden="true">🚨</span>
+            Coup de sifflet de l'arbitre !
+            <span class="total">−{{ total|number_format(0, ',', ' ') }} €</span>
+        </div>
+        <p class="mb-0">En {{ mois }}, l'application a dû intervenir {{ penalites|length }} fois pour réparer votre gestion.
+            Voici ce que cela vous a coûté :</p>
+        <ul>
+            {% for item in penalites %}
+                <li>
+                    <span class="ico" aria-hidden="true">{{ item.texte.icone }}</span>
+                    <div>
+                        <strong>{{ item.texte.accroche }}</strong>
+                        <details>
+                            <summary>Ce qui s'est passé</summary>
+                            <p class="mb-1">{{ item.texte.passe }}</p>
+                            {% if item.texte.calcul is not empty %}
+                                <p class="small text-muted mb-0">{{ item.texte.calcul|join(' · ') }}</p>
+                            {% endif %}
+                        </details>
+                    </div>
+                    <span class="montant">−{{ item.penalite.total|number_format(0, ',', ' ') }} €</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

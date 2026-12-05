@@ -1,3 +1,8 @@
+<div class="alert alert-light border d-flex flex-wrap align-items-center mb-3" style="gap: .75rem">
+    <span>📊 Les courbes de toutes les équipes et le journal expliqué des pénalités sont prêts à être projetés.</span>
+    <a class="btn btn-sm btn-outline-primary" href="{{ path('maitre_graphiques') }}">Graphiques</a>
+    <a class="btn btn-sm btn-outline-danger" href="{{ path('maitre_penalites') }}">Pénalités</a>
+</div>
 <!-- Nav tabs -->
 <ul class="nav nav-tabs" role="tablist">
     {% for equipe in equipes %}

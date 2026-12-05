@@ -21,6 +21,7 @@ use App\Repository\MedailleEquipeRepository;
 use App\Repository\MedailleRepository;
 use App\Repository\NecessiterRoleRepository;
 use App\Repository\OffreRepository;
+use App\Repository\PenaliteRepository;
 use App\Repository\PropositionRepository;
 use App\Repository\RecurrenteRepository;
 use App\Repository\RecurrenteRoleRepository;
@@ -83,6 +84,7 @@ class MaitreController extends AbstractMaitreController
         MedailleEquipeRepository $medailleEquipeRepository,
         RoleRepository $roleRepository,
         HistoriquePartie $historique,
+        PenaliteRepository $penaliteRepository,
         Game $game
     ): RedirectResponse {
         if (!$this->isCsrfTokenValid('init_game'.$game->getId(), $request->request->get('_token'))) {
@@ -190,6 +192,9 @@ class MaitreController extends AbstractMaitreController
                 $entityManager->remove($m);
             }
         }
+
+        // Journal des pénalités de l'ancienne partie
+        $penaliteRepository->supprimerPourPartie($game);
 
         //init du game
         $game->setPeriode(1);

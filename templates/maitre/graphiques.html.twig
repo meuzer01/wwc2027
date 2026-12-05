@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Graphiques des équipes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .graphiques-entete { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+        .graphiques-entete h1 { margin: 0; font-size: 1.6rem; }
+        .graphiques-entete .btn-group { flex-wrap: wrap; }
+        #zone-graphiques { background: #fff; }
+        .grille-graphiques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+        .grille-graphiques.un-seul { grid-template-columns: 1fr; }
+        .carte-graphique { border: 1px solid #dee2e6; border-radius: .4rem; padding: .75rem 1rem 1rem; }
+        .carte-graphique h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+        .carte-graphique .cadre { position: relative; height: 320px; }
+        .un-seul .carte-graphique .cadre { height: 62vh; }
+        /* Mode projection : plein écran, textes plus grands */
+        #zone-graphiques:fullscreen { padding: 2vh 2vw; overflow: auto; }
+        #zone-graphiques:fullscreen .carte-graphique .cadre { height: 38vh; }
+        #zone-graphiques:fullscreen .un-seul .carte-graphique .cadre { height: 80vh; }
+        #zone-graphiques:fullscreen h2 { font-size: 1.6rem; }
+        .titre-projection { display: none; }
+        #zone-graphiques:fullscreen .titre-projection { display: block; font-size: 1.8rem; margin-bottom: 1rem; }
+        @media (max-width: 900px) { .grille-graphiques { grid-template-columns: 1fr; } }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="graphiques-entete">
+        <h1>Graphiques des équipes</h1>
+        <span class="text-muted">{{ gameActif.periodeTexte }} · les mêmes courbes que celles des joueurs</span>
+        <div class="btn-group btn-group-sm ml-auto" role="group" aria-label="Graphique affiché">
+            <button type="button" class="btn btn-outline-secondary active" data-vue="tous">Les 4</button>
+            <button type="button" class="btn btn-outline-secondary" data-vue="ca">Chiffre d'affaires</button>
+            <button type="button" class="btn btn-outline-secondary" data-vue="resultat">Résultat</button>
+            <button type="button" class="btn btn-outline-secondary" data-vue="projets">Projets</button>
+            <button type="button" class="btn btn-outline-secondary" data-vue="salaries">Salariés</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-projeter">⛶ Projeter (plein écran)</button>
+    </div>
+    <p class="small text-muted">Cliquer sur le nom d'une équipe dans la légende la masque ou la réaffiche. Échap quitte le plein écran.</p>
+
+    <div id="zone-graphiques">
+        <div class="titre-projection">{{ gameActif.periodeTexte }}</div>
+        <div class="grille-graphiques" id="grille">
+            <div class="carte-graphique" data-graphique="ca"><h2>Chiffre d'affaires cumulé</h2><div class="cadre"><canvas></canvas></div></div>
+            <div class="carte-graphique" data-graphique="resultat"><h2>Résultat</h2><div class="cadre"><canvas></canvas></div></div>
+            <div class="carte-graphique" data-graphique="projets"><h2>Nombre de projets</h2><div class="cadre"><canvas></canvas></div></div>
+            <div class="carte-graphique" data-graphique="salaries"><h2>Nombre de salariés</h2><div class="cadre"><canvas></canvas></div></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            var series = {{ series|json_encode|raw }};
+            var mois = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            var euros = { ca: true, resultat: true };
+            var longueur = 0;
+            series.forEach(function (s) { ['ca', 'projets', 'salaries', 'resultat'].forEach(function (k) { longueur = Math.max(longueur, s[k].length); }); });
+            // Point 0 : situation de départ, puis la fin de chaque mois
+            var etiquettes = [];
+            for (var i = 0; i < longueur; i++) { etiquettes.push(i === 0 ? 'Départ' : 'Fin ' + mois[((i - 1) % 12) + 1].toLowerCase()); }
+
+            function format(cle, v) {
+                return euros[cle] ? Math.round(v).toLocaleString('fr-FR') + ' €' : v.toLocaleString('fr-FR');
+            }
+
+            var graphiques = {};
+            document.querySelectorAll('.carte-graphique').forEach(function (carte) {
+                var cle = carte.dataset.graphique;
+                graphiques[cle] = new Chart(carte.querySelector('canvas'), {
+                    type: 'line',
+                    data: {
+                        labels: etiquettes,
+                        datasets: series.map(function (s) {
+                            return {
+                                label: s.nom, data: s[cle], fill: false, lineTension: 0,
+                                borderColor: s.couleur, backgroundColor: s.couleur, borderWidth: 3,
+                                pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#fff'
+                            };
+                        })
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+                        legend: { position: 'bottom', labels: { fontSize: 14, boxWidth: 18 } },
+                        tooltips: { mode: 'index', intersect: false, callbacks: {
+                            label: function (item, data) { return data.datasets[item.datasetIndex].label + ' : ' + format(cle, item.yLabel); }
+                        } },
+                        scales: {
+                            xAxes: [{ ticks: { fontSize: 13 } }],
+                            yAxes: [{ ticks: { fontSize: 13, beginAtZero: cle !== 'resultat', callback: function (v) { return format(cle, v); } } }]
+                        }
+                    }
+                });
+            });
+
+            // Un graphique en grand ou les quatre
+            document.querySelectorAll('[data-vue]').forEach(function (bouton) {
+                bouton.addEventListener('click', function () {
+                    var vue = bouton.dataset.vue;
+                    document.querySelectorAll('[data-vue]').forEach(function (b) { b.classList.toggle('active', b === bouton); });
+                    document.getElementById('grille').classList.toggle('un-seul', vue !== 'tous');
+                    document.querySelectorAll('.carte-graphique').forEach(function (carte) {
+                        carte.style.display = (vue === 'tous' || carte.dataset.graphique === vue) ? '' : 'none';
+                    });
+                    Object.keys(graphiques).forEach(function (k) { graphiques[k].resize(); });
+                });
+            });
+
+            document.getElementById('btn-projeter').addEventListener('click', function () {
+                var zone = document.getElementById('zone-graphiques');
+                if (zone.requestFullscreen) { zone.requestFullscreen(); }
+            });
+            document.addEventListener('fullscreenchange', function () {
+                setTimeout(function () { Object.keys(graphiques).forEach(function (k) { graphiques[k].resize(); }); }, 100);
+            });
+        })();
+    </script>
+{% endblock %}

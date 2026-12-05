@@ -5,6 +5,7 @@ use App\Entity\Equipe;
 use App\Entity\EquipeRole;
 use App\Entity\Game;
 use App\Entity\NecessiterRole;
+use App\Entity\Penalite;
 use App\Entity\Recurrente;
 use App\Entity\RecurrenteRole;
 use App\Entity\Role;
@@ -48,6 +49,9 @@ class MyEquipe
     protected $equipeRoles; //rôles dispo dans l'équipe
     protected $ur;
     protected $recurrentes;
+
+    /** @var Penalite[] pénalités du mois de l'équipe en cours de calcul (journal pour le maître) */
+    protected array $penalites = [];
 
     protected $projetEnCours = 0;
     protected $projetsFinis = 0;
@@ -106,6 +110,8 @@ class MyEquipe
     {
         $this->init(); //initialisation des tableaux
         $this->calculRecurrente();
+        $this->penalites = [];
+        $periode = (int) $this->game->getPeriode();
 
         $this->log = '<br />----equipe-----'.$this->e($this->equipe->getNom()).' ------ <br />'.'periode '.$this->game->getPeriode().';<br />';
 
@@ -158,6 +164,22 @@ class MyEquipe
                 $this->equipeRoles[$role->getId()]['nbfree_penalite'] = ($this->equipeRoles[$role->getId()]['total']-$this->equipeRoles[$role->getId()]['totalJourDispo']);
                 $this->log .= 'Embauche de '.$this->equipeRoles[$role->getId()]['nbfree_penalite'].' freelance(s) pour '.$this->e($role->getLibelle()).'<br />';
                 $nbTotalFreePenalite += $this->equipeRoles[$role->getId()]['nbfree_penalite'];
+
+                // Journal : l'équipe a affecté plus de jours que ses effectifs n'en permettent
+                $joursEnTrop = (int) $this->equipeRoles[$role->getId()]['nbfree_penalite'];
+                $this->penalites[] = (new Penalite($this->equipe, $periode, Penalite::PLANNING))
+                    ->setRole((string) $role->getLibelle())
+                    ->setQuantite($joursEnTrop)
+                    ->setCoutImpose($joursEnTrop * (float) $role->getSalaireFreelance())
+                    ->setDetails([
+                        'prevu' => (int) $this->equipeRoles[$role->getId()]['total'],
+                        'possible' => (int) $this->equipeRoles[$role->getId()]['totalJourDispo'],
+                        'cdd' => (int) $this->equipeRoles[$role->getId()]['totalCDD'],
+                        'joursParSalarie' => (int) $this->game->getNbJourMois(),
+                        'freelancesPrevus' => (int) $this->equipeRoles[$role->getId()]['freelance'],
+                        'recurrentes' => (int) $this->recurrentes[$role->getId()],
+                        'tarifFreelance' => (float) $role->getSalaireFreelance(),
+                    ]);
             } else
             {
                 $this->log .= 'Jours plannifiés par rapport aux effectifs de '.$this->e($role->getLibelle()).'. Prévu :'.$this->equipeRoles[$role->getId()]['total'].'. Possible : '.$this->equipeRoles[$role->getId()]['totalJourDispo'].'<br />';
@@ -167,7 +189,7 @@ class MyEquipe
         if ($nbTotalFreePenalite > 0)
         {
             $penaliteFreelance = $this->game->getPenaliteFreelance(); //todo: a verifier
-            $this->log .= "<br> penalite pour de '.$penaliteFreelance.' euros manque de '.$nbTotalFreePenalite.' freelance par rapport aux affectations ";
+            $this->log .= '<br> pénalité de '.$penaliteFreelance.' € : manque de '.$nbTotalFreePenalite.' jour(s) de freelance par rapport aux affectations<br>';
         }
 
         // Calcul des pénalités sur les matériels (ordi...)
@@ -184,6 +206,15 @@ class MyEquipe
             $this->log .='<br /> Manque '. $nbMaterielManque.' matériels<br />';
 
             $penaliteMateriel = $this->game->getPenaliteMachine(); //prise en compte d'une pénalité
+            $this->penalites[] = (new Penalite($this->equipe, $periode, Penalite::MATERIEL))
+                ->setQuantite((int) $nbMaterielManque)
+                ->setCoutImpose($nbMaterielManque * (float) $this->game->getLocationMateriel())
+                ->setForfait((float) $penaliteMateriel)
+                ->setDetails([
+                    'salaries' => (int) $nbCDDTotal,
+                    'materiel' => (int) $nbMateriel,
+                    'tarifLocation' => (float) $this->game->getLocationMateriel(),
+                ]);
             $this->equipe->setMaterielLoue($nbMateriel+$nbMaterielManque-$this->equipe->getMateriel()); //sauvegarde du matériel avec les achats supplémentaires éventuels. il faudra calculer le prix sur ce chiffre
             $this->equipe->setAchatMateriel(0); //remise à 0 des prévisions d'achahts
         } else
@@ -200,6 +231,14 @@ class MyEquipe
         if ($this->equipe->getSurface() !== null && $nbCDDTotal > $this->equipe->getSurface()->getCapaciteMaximal())
         {
             $penaliteSurface = $this->game->getPenaliteSurface(); //pénalité en cas de surface trop petite
+            $this->penalites[] = (new Penalite($this->equipe, $periode, Penalite::SURFACE))
+                ->setQuantite((int) ($nbCDDTotal - $this->equipe->getSurface()->getCapaciteMaximal()))
+                ->setForfait((float) $penaliteSurface)
+                ->setDetails([
+                    'salaries' => (int) $nbCDDTotal,
+                    'capacite' => (int) $this->equipe->getSurface()->getCapaciteMaximal(),
+                    'locaux' => (string) $this->equipe->getSurface()->getLibelle(),
+                ]);
         }
 
         $this->log .= 'pénalité matériel insuffisant pour les CDD : '.$penaliteMateriel.' € ('.$nbCDDTotal.' nécessaires pour '.$nbMateriel.' dispo. les machines manquantes seront facturées)<br />';
@@ -261,6 +300,22 @@ class MyEquipe
                         //manque pour finir le projet et obligation de le finir sur cette période
                         $this->equipeRoles[$role->getId()]['nbfree_penalite'] += $this->utiliserRoles[$proposition->getId()][$role->getId()]['ecart'];
                         $penaliteFreelance = $this->game->getPenaliteFreelance();
+
+                        // Journal : projet à rendre ce mois-ci, terminé d'office avec des freelances
+                        $manque = (int) $this->utiliserRoles[$proposition->getId()][$role->getId()]['ecart'];
+                        $necessaire = (int) $this->utiliserRoles[$proposition->getId()][$role->getId()]['necessiter'];
+                        $this->penalites[] = (new Penalite($this->equipe, $periode, Penalite::PROJET))
+                            ->setRole((string) $role->getLibelle())
+                            ->setProjet((string) $proposition->getOffre()->getTitre())
+                            ->setQuantite($manque)
+                            ->setCoutImpose($manque * (float) $role->getSalaireFreelance())
+                            ->setDetails([
+                                'necessaire' => $necessaire,
+                                'fait' => $necessaire - $manque,
+                                'debut' => (int) $proposition->getPeriode(),
+                                'echeance' => (int) $dl,
+                                'tarifFreelance' => (float) $role->getSalaireFreelance(),
+                            ]);
                         $this->log .= 'penalite pour surdeclaration des ressources(plus d\'utilisation de ressources que de ressource réelle) ou pour manque de '.$this->e($role->getLibelle()).' pour finir ce projet ('.$penaliteFreelance.' euro) <br/>';
 
                         $this->log .= 'cout des '.$this->e($role->getLibelle()).' free imposés pour finir le projet dans les temps ('.$this->utiliserRoles[$proposition->getId()][$role->getId()]['ecart'].' * '.$role->getSalaireFreelance().' euro)<br />';
@@ -308,6 +363,18 @@ class MyEquipe
 
         }
 
+        // La pénalité forfaitaire « freelance » n'est facturée qu'une fois par mois, même s'il y a
+        // plusieurs dépassements : on l'attache à la première intervention du journal
+        if ($penaliteFreelance > 0) {
+            foreach ($this->penalites as $p) {
+                if (in_array($p->getType(), [Penalite::PLANNING, Penalite::PROJET], true)) {
+                    $p->setForfait((float) $penaliteFreelance);
+                    $p->setDetails($p->getDetails() + ['forfaitUniqueDuMois' => true]);
+                    break;
+                }
+            }
+        }
+
         //*****************************************************************
         //Calculs financiers
         //*****************************************************************
@@ -352,6 +419,10 @@ class MyEquipe
         {
             $surface = $this->game->getPenaliteSurface() * 10; //a définir la bonne surface
             $penaliteSurface = $this->game->getPenaliteSurface();
+            $this->penalites[] = (new Penalite($this->equipe, $periode, Penalite::SANS_SURFACE))
+                ->setCoutImpose((float) $surface)
+                ->setForfait((float) $penaliteSurface)
+                ->setDetails(['salaries' => (int) $nbCDDTotal]);
             $this->log .= 'Pénalité surface car non selectionné :'.$surface;
         } else
         {
@@ -473,6 +544,9 @@ class MyEquipe
 
         // ### Sauvegarde des données équipes
         $this->em->persist($this->equipe);
+        foreach ($this->penalites as $p) {
+            $this->em->persist($p);
+        }
         $this->em->flush();
 
     }
@@ -528,6 +602,12 @@ class MyEquipe
 
             $this->equipeRoles[$n->getRole()->getId()]['totalJourDispo'] = 0;
         }
+    }
+
+    /** @return Penalite[] */
+    public function getPenalites(): array
+    {
+        return $this->penalites;
     }
 
     public function setEquipe(Equipe $equipe): static

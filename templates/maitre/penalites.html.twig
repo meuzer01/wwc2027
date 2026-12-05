@@ -1,0 +1,210 @@
+{% extends 'base.html.twig' %}
+
+{% set calendrier = ['Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
+
+{% block title %}Pénalités des équipes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .pen-intro { max-width: 70rem; }
+        .pen-resume { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+        .pen-carte-equipe { border: 1px solid #dee2e6; border-left: 6px solid var(--c); border-radius: .4rem; padding: .6rem .8rem; cursor: pointer; background: #fff; text-align: left; }
+        .pen-carte-equipe:hover, .pen-carte-equipe:focus-visible { box-shadow: 0 0 0 .2rem rgba(0,0,0,.12); outline: none; }
+        .pen-carte-equipe .nom { font-weight: 600; }
+        .pen-carte-equipe .montant { font-size: 1.35rem; font-weight: 700; }
+        .pen-carte-equipe .zero { color: #2b8a3e; }
+        .pen-icones { font-size: 1.1rem; letter-spacing: .1rem; }
+        .pen-table td, .pen-table th { text-align: center; vertical-align: middle; white-space: nowrap; }
+        .pen-table th:first-child, .pen-table td:first-child { text-align: left; }
+        .pen-cellule { display: inline-block; min-width: 5.5rem; padding: .25rem .4rem; border-radius: .3rem; color: #212529; text-decoration: none !important; }
+        .pen-cellule.vide { color: #adb5bd; }
+        .pen-regles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .75rem; }
+        .pen-regle { border: 1px solid #dee2e6; border-top: 5px solid var(--c); border-radius: .4rem; padding: .75rem; background: #fff; }
+        .pen-regle h3 { font-size: 1.05rem; }
+        .pen-mois { margin: 1.25rem 0 .5rem; display: flex; align-items: baseline; gap: .75rem; border-bottom: 2px solid #e9ecef; padding-bottom: .25rem; }
+        .pen-mois h3 { font-size: 1.25rem; margin: 0; }
+        .pen-fiche { border: 1px solid #dee2e6; border-left: 6px solid var(--c); border-radius: .4rem; padding: .8rem 1rem; margin-bottom: .75rem; background: #fff; }
+        .pen-fiche .entete { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+        .pen-fiche .icone { font-size: 1.6rem; line-height: 1; }
+        .pen-fiche .titre { font-weight: 700; font-size: 1.05rem; }
+        .pen-fiche .cout { margin-left: auto; font-weight: 700; color: #c92a2a; font-size: 1.15rem; white-space: nowrap; }
+        .pen-fiche .accroche { font-weight: 600; margin: .4rem 0; }
+        .pen-fiche dl { margin: .5rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+        .pen-fiche dt { color: #495057; }
+        .pen-fiche dd { margin: 0; }
+        .pen-fiche ul { margin: 0; padding-left: 1.1rem; }
+        .pen-propre { font-size: 1.1rem; color: #2b8a3e; padding: 1rem 0; }
+        /* Projection */
+        #zone-detail:fullscreen { background: #fff; padding: 3vh 3vw; overflow: auto; font-size: 1.35rem; }
+        #zone-detail:fullscreen .pen-fiche .titre, #zone-detail:fullscreen .pen-fiche .cout { font-size: 1.5rem; }
+        @media (max-width: 700px) { .pen-fiche dl { grid-template-columns: 1fr; } }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <h1>Pénalités des équipes</h1>
+    <p class="pen-intro text-muted">
+        Chaque fois que l'application a dû intervenir lors du calcul de fin de mois (freelances appelés en urgence,
+        projet terminé d'office, matériel ou locaux insuffisants), l'intervention est enregistrée ici avec les chiffres
+        de l'équipe, depuis le début de la partie. Les joueurs ne sont jamais prévenus pendant leurs saisies :
+        ils découvrent leurs pénalités au bilan de l'étape 3.
+    </p>
+
+    {# 1. Résumé par équipe #}
+    <div class="pen-resume">
+        {% for ligne in parEquipe %}
+            <button type="button" class="pen-carte-equipe" style="--c: {{ ligne.equipe.couleur|default('#868e96') }}"
+                    data-equipe="{{ ligne.equipe.id }}" title="Voir le détail de {{ ligne.equipe.nom }}">
+                <div class="nom">{{ ligne.equipe.nom }}</div>
+                {% if ligne.nombre == 0 %}
+                    <div class="montant zero">0 €</div>
+                    <div class="small text-success">Aucune pénalité 🏅</div>
+                {% else %}
+                    <div class="montant">−{{ ligne.total|number_format(0, ',', ' ') }} €</div>
+                    <div class="small text-muted">{{ ligne.nombre }} pénalité{{ ligne.nombre > 1 ? 's' }}
+                        <span class="pen-icones">{% for type, n in ligne.types %}<span title="{{ types[type].titre }} ({{ n }})">{{ types[type].icone }}</span>{% endfor %}</span>
+                    </div>
+                {% endif %}
+            </button>
+        {% endfor %}
+    </div>
+
+    {# 2. Tableau équipe × mois #}
+    <div class="card mb-3">
+        <div class="card-header"><strong>Mois par mois</strong> <span class="small text-muted">(montant total des pénalités ; plus la case est rouge, plus le mois a coûté cher)</span></div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-sm pen-table mb-0">
+                <thead>
+                <tr>
+                    <th>Équipe</th>
+                    {% for m in 1..periodeMax %}<th>{{ calendrier[((m - 1) % 12) + 1] }}</th>{% endfor %}
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for ligne in parEquipe %}
+                    <tr>
+                        <td><strong>{{ ligne.equipe.nom }}</strong></td>
+                        {% for m in 1..periodeMax %}
+                            <td>
+                                {% if ligne.mois[m] is defined %}
+                                    {% set intensite = 0.15 + 0.6 * (ligne.mois[m].total / maxCellule) %}
+                                    <a href="#mois-{{ ligne.equipe.id }}-{{ m }}" class="pen-cellule" data-equipe="{{ ligne.equipe.id }}"
+                                       style="background: rgba(224, 49, 49, {{ intensite|round(2) }})">
+                                        {% for type in ligne.mois[m].types|keys %}{{ types[type].icone }}{% endfor %}&nbsp;−{{ ligne.mois[m].total|number_format(0, ',', ' ') }} €
+                                    </a>
+                                {% else %}
+                                    <span class="pen-cellule vide">—</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        <td><strong>{{ ligne.total > 0 ? '−' ~ ligne.total|number_format(0, ',', ' ') ~ ' €' : '0 €' }}</strong></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# 3. Les règles, à projeter pour expliquer #}
+    <details class="mb-3">
+        <summary class="h5" style="cursor: pointer">Les règles : quand l'application intervient-elle ?</summary>
+        <div class="pen-regles mt-2">
+            {% for type, fiche in fiches %}
+                <div class="pen-regle" style="--c: {{ types[type].couleur }}">
+                    <h3>{{ types[type].icone }} {{ types[type].titre }}</h3>
+                    <p class="mb-1"><strong>Quand ?</strong> {{ fiche.quand }}</p>
+                    <p class="mb-0"><strong>Conséquence :</strong> {{ fiche.consequence }}</p>
+                    {% if totauxTypes[type] is defined %}<p class="small text-muted mb-0 mt-1">{{ totauxTypes[type] }} fois depuis le début de la partie</p>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </details>
+
+    {# 4. Détail par équipe #}
+    <div class="d-flex flex-wrap align-items-center mb-2" style="gap: .5rem">
+        <h2 class="h4 mb-0 mr-2">Détail par équipe</h2>
+        <ul class="nav nav-pills" role="tablist" id="onglets-equipes">
+            {% for ligne in parEquipe %}
+                <li class="nav-item">
+                    <a class="nav-link {{ loop.first ? 'active' }}" data-toggle="pill" href="#equipe-{{ ligne.equipe.id }}" role="tab"
+                       id="onglet-{{ ligne.equipe.id }}">{{ ligne.equipe.nom }}{% if ligne.nombre %} <span class="badge badge-light">{{ ligne.nombre }}</span>{% endif %}</a>
+                </li>
+            {% endfor %}
+        </ul>
+        <button type="button" class="btn btn-sm btn-primary ml-auto" id="btn-projeter">⛶ Projeter l'équipe affichée</button>
+    </div>
+
+    <div id="zone-detail" class="tab-content">
+        {% for ligne in parEquipe %}
+            <div class="tab-pane fade {{ loop.first ? 'show active' }}" id="equipe-{{ ligne.equipe.id }}" role="tabpanel">
+                <h2 class="h4 d-none d-print-block">{{ ligne.equipe.nom }}</h2>
+                {% if ligne.nombre == 0 %}
+                    <p class="pen-propre">🏅 {{ ligne.equipe.nom }} n'a eu aucune pénalité depuis le début de la partie.</p>
+                {% else %}
+                    {% for m in periodeMax..1 %}
+                        {% if ligne.mois[m] is defined %}
+                            <div class="pen-mois" id="mois-{{ ligne.equipe.id }}-{{ m }}">
+                                <h3>{{ ligne.equipe.nom }} · {{ calendrier[((m - 1) % 12) + 1] }}</h3>
+                                <span class="text-danger font-weight-bold">−{{ ligne.mois[m].total|number_format(0, ',', ' ') }} €</span>
+                            </div>
+                            {% for item in ligne.mois[m].penalites %}
+                                {% set t = item.texte %}
+                                <article class="pen-fiche" style="--c: {{ t.couleur }}">
+                                    <div class="entete">
+                                        <span class="icone" aria-hidden="true">{{ t.icone }}</span>
+                                        <span class="titre">{{ t.titre }}</span>
+                                        <span class="cout">−{{ item.penalite.total|number_format(0, ',', ' ') }} €</span>
+                                    </div>
+                                    <p class="accroche">{{ t.accroche }}</p>
+                                    <dl>
+                                        <dt>Ce qui s'est passé</dt>
+                                        <dd>{{ t.passe }}</dd>
+                                        {% if t.calcul is not empty %}
+                                            <dt>Le calcul</dt>
+                                            <dd><ul>{% for c in t.calcul %}<li>{{ c }}</li>{% endfor %}</ul></dd>
+                                        {% endif %}
+                                        <dt>Pourquoi ?</dt>
+                                        <dd>{{ t.pourquoi }}</dd>
+                                        <dt>Pour l'éviter</dt>
+                                        <dd>{{ t.eviter }}</dd>
+                                    </dl>
+                                </article>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            // Cliquer sur une équipe (résumé ou case du tableau) ouvre son détail
+            function afficherEquipe (id, ancre) {
+                // Clic sur l'onglet : Bootstrap l'affiche (jQuery n'est pas global dans les pages)
+                var onglet = document.getElementById('onglet-' + id);
+                if (onglet) { onglet.click(); }
+                setTimeout(function () {
+                    var cible = document.getElementById(ancre || ('equipe-' + id));
+                    if (cible) { cible.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                }, 200);
+            }
+            document.querySelectorAll('[data-equipe]').forEach(function (el) {
+                el.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var ancre = el.getAttribute('href') ? el.getAttribute('href').substring(1) : null;
+                    afficherEquipe(el.dataset.equipe, ancre);
+                });
+            });
+            document.getElementById('btn-projeter').addEventListener('click', function () {
+                var zone = document.getElementById('zone-detail');
+                if (zone.requestFullscreen) { zone.requestFullscreen(); }
+            });
+        })();
+    </script>
+{% endblock %}

@@ -96,6 +96,7 @@ function recuperation (data) {
   } else if (data.etape == 3) {
     chargeEtape3()
   }
+  afficherBilanPenalites(data.etape)
 
   // actualise l'etat de l'entreprise si le jeu change de phase
   if (pauseprev != data.pause || periodeprev != data.periode || phaseprev != data.etape) {
@@ -152,6 +153,20 @@ function chargeEtape2B () {
   $('#saisie2a').css('display', 'block')
   $('#saisie2b').css('display', 'block')
   $('#saisie2c').css('display', 'block')
+}
+
+// Bilan ludique des pénalités : uniquement après le calcul de fin de mois (étape 3)
+let bilanCharge = false
+function afficherBilanPenalites (etape) {
+  if (etape == 3) {
+    if (!bilanCharge) {
+      bilanCharge = true
+      $('#bilan-penalites').load(Routing.generate('api_bilan_penalites'))
+    }
+  } else {
+    bilanCharge = false
+    $('#bilan-penalites').empty()
+  }
 }
 
 function chargeEtape3 () {

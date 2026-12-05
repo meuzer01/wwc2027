@@ -591,6 +591,36 @@ class ApiController extends AbstractController
     }
 
 
+    /**
+     * Bilan des pénalités du mois pour le joueur, affiché seulement à l'étape 3, une fois le calcul
+     * de fin de mois fait. Rien n'est montré avant : se tromper sans avertissement fait partie du jeu.
+     */
+    #[Route(path: '/bilan-penalites', name: 'api_bilan_penalites', options: ['expose' => true])]
+    public function apiBilanPenalites(
+        EquipeRepository $equipeRepository,
+        \App\Repository\PenaliteRepository $penaliteRepository,
+        \App\Service\ExplicationPenalites $explications
+    ): Response {
+        $equipe = $equipeRepository->find($this->session->getSession()->get('equipe'));
+        $game = $equipe?->getGame();
+        if ($game === null || (string) $game->getPhase() !== '3') {
+            return new Response('');
+        }
+
+        $penalites = [];
+        $total = 0.0;
+        foreach ($penaliteRepository->pourEquipeEtPeriode($equipe->getId(), (int) $game->getPeriode()) as $p) {
+            $penalites[] = ['penalite' => $p, 'texte' => $explications->expliquer($p)];
+            $total += $p->getTotal();
+        }
+
+        return $this->render('api/apiBilanPenalites.html.twig', [
+            'penalites' => $penalites,
+            'total' => $total,
+            'game' => $game,
+        ]);
+    }
+
     #[Route(path: '/vos-medailles', name: 'api_vosmedailles', options: ['expose' => true])]
     public function apiVosMedailles(EquipeRepository $equipeRepository, GameRepository $gameRepository): Response
     {
