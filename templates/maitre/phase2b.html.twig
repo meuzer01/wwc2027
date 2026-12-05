@@ -1,3 +1,47 @@
+{# Étape 2B : affectation des ressources. Les saisies des joueurs arrivent en temps réel (maitre.js) :
+   la valeur modifiée clignote et l'onglet de l'équipe est marqué.
+   Le bouton « Analyser les saisies » affiche, au maître seulement, les erreurs qui coûteront une pénalité. #}
+<style>
+    .barre-2b { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+    .etat-temps-reel { font-size: .85rem; color: #6c757d; }
+    .etat-temps-reel .point { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: #adb5bd; margin-right: .3rem; vertical-align: middle; }
+    .etat-temps-reel.connecte .point { background: #28a745; box-shadow: 0 0 0 3px rgba(40, 167, 69, .2); }
+    .etat-temps-reel.deconnecte .point { background: #dc3545; }
+    .retourEtudiant.maj-flash { animation: maj-flash 2.5s ease-out; border-radius: 4px; }
+    @keyframes maj-flash { 0% { background: #ffe066; box-shadow: 0 0 0 4px #ffe066; } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+    .nav-link .pastille-saisie { display: none; width: .5rem; height: .5rem; border-radius: 50%; background: #f59f00; margin-left: .35rem; vertical-align: middle; }
+    .nav-link.saisie-recente .pastille-saisie { display: inline-block; }
+    .derniere-saisie { font-size: .85rem; color: #6c757d; }
+
+    #analyse-saisies { display: none; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: .5rem; padding: 1rem; margin-bottom: 1.25rem; }
+    #analyse-saisies.visible { display: block; }
+    .analyse-equipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+    .analyse-carte { display: flex; flex-direction: column; background: #fff; border: 1px solid #dee2e6; border-top: 5px solid; border-radius: .4rem; padding: .5rem .65rem; color: inherit; }
+    .analyse-carte:hover { text-decoration: none; color: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    .analyse-carte .nom { font-weight: 700; }
+    .analyse-carte .statut { font-size: .85rem; }
+    .analyse-carte .chiffres { font-size: .85rem; color: #6c757d; }
+    .analyse-carte.niveau-penalite { background: #fff5f5; }
+    .analyse-carte.niveau-penalite .chiffres { color: #c92a2a; font-weight: 700; }
+    .analyse-carte.niveau-attention { background: #fff9db; }
+    .analyse-detail { background: #fff; border: 1px solid #dee2e6; border-left: 6px solid; border-radius: .4rem; padding: .75rem 1rem; margin-bottom: .75rem; }
+    .analyse-constats { list-style: none; padding: 0; margin: .25rem 0 .75rem; }
+    .analyse-constats .constat { padding: .35rem 0; border-bottom: 1px dashed #e9ecef; }
+    .analyse-constats .constat:last-child { border-bottom: 0; }
+    .analyse-constats .cout { float: right; font-weight: 700; color: #c92a2a; }
+    .analyse-constats .explication { font-size: .88rem; color: #495057; margin-top: .15rem; }
+    .analyse-capacite { font-size: .85rem; max-width: 40rem; }
+</style>
+
+<div class="barre-2b">
+    <button type="button" class="btn btn-warning" id="btn-analyse-saisies" title="Visible par vous seul : les joueurs ne reçoivent aucun avertissement">
+        🔍 Analyser les saisies des équipes
+    </button>
+    <span class="etat-temps-reel" id="etat-temps-reel"><span class="point"></span><span class="texte">Temps réel : connexion…</span></span>
+    <span class="text-muted small">Les saisies des joueurs s'affichent dès qu'ils tapent (la valeur modifiée clignote en jaune).</span>
+</div>
+<div id="analyse-saisies" aria-live="polite"></div>
+
 <!-- Nav tabs -->
 <ul class="nav nav-tabs" role="tablist">
     {% for equipe in equipes %}
@@ -6,7 +50,8 @@
                role="tab"
                data-toggle="tab"
                class="nav-link {% if loop.first %} active {% endif %}"
-            >Equipe {{ equipe.nom }}</a>
+               data-equipe="{{ equipe.id }}"
+            >Equipe {{ equipe.nom }}<span class="pastille-saisie" title="Nouvelle saisie"></span></a>
         </li>
     {% endfor %}
 </ul>
@@ -15,7 +60,7 @@
 <div class="tab-content">
     {% for equipe in equipes %}
         <div role="tabpanel" class="tab-pane {% if loop.first %} active show{% endif %}" id="eq_{{ equipe.id }}">
-            <h2>{{ equipe.nom }}</h2>
+            <h2>{{ equipe.nom }} <small class="derniere-saisie" id="derniere-saisie-{{ equipe.id }}"></small></h2>
             <table class="table">
                 <thead>
                 <tr>

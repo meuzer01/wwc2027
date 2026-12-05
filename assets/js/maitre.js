@@ -121,15 +121,107 @@ socket.on('setRepondOffre', function(data) {
   }
 })
 
+// Étape 2B : une saisie de joueur vient d'arriver. La valeur clignote, l'onglet de l'équipe est
+// marqué d'une pastille (retirée quand le maître ouvre l'onglet) et l'heure de la saisie est notée.
+function signalerSaisie ($cible, equipe) {
+  $cible.removeClass('maj-flash')
+  void $cible.get(0)?.offsetWidth // relance l'animation même si elle est en cours
+  $cible.addClass('maj-flash')
+  if (equipe) {
+    const $onglet = $('.nav-link[data-equipe="' + equipe + '"]')
+    if (!$onglet.hasClass('active')) {
+      $onglet.addClass('saisie-recente')
+    }
+    const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    $('#derniere-saisie-' + equipe).text('· dernière saisie à ' + heure)
+  }
+}
+$(document).on('shown.bs.tab click', '.nav-link[data-equipe]', function () {
+  $(this).removeClass('saisie-recente')
+})
+
 socket.on('setAffectationProposition', function(data) {
-  console.log(data)
-  $('#confirm_'+ data.role +'_' +data.proposition).empty().html(data.nbjourtravailprevu + ' jour(s)')
+  const $cible = $('#confirm_'+ data.role +'_' +data.proposition)
+  $cible.html(data.nbjourtravailprevu + ' jour(s)')
+  signalerSaisie($cible, data.equipe)
 })
 
 socket.on('setAffectationGenerale', function(data) {
-  console.log(data)
-  $('#confirm_'+ data.type +'_' +data.equipe).empty().html(data.valeur + ' ' + data.unite)
-  $('#capacite_'+ data.typeCapacite +'_' +data.equipe).empty().html(data.totaljour)
+  const $cible = $('#confirm_'+ data.type +'_' +data.equipe)
+  $cible.text(data.valeur + ' ' + data.unite + (data.type === 'materiel' ? ' supplémentaire(s)' : ''))
+  signalerSaisie($cible, data.equipe)
+  if (data.typeCapacite) {
+    signalerSaisie($('#capacite_'+ data.typeCapacite +'_' +data.equipe).text(data.totaljour))
+  }
+})
+
+// Indicateur de connexion au serveur temps réel (étape 2B). Après une coupure, les saisies faites
+// pendant la coupure n'ont pas été reçues : on recharge le contenu de l'étape pour repartir à jour.
+let tempsReelConnecte = false
+let tempsReelCoupe = false
+function afficherEtatTempsReel () {
+  const $etat = $('#etat-temps-reel')
+  $etat.toggleClass('connecte', tempsReelConnecte).toggleClass('deconnecte', !tempsReelConnecte && tempsReelCoupe)
+  $etat.find('.texte').text(tempsReelConnecte
+    ? 'Temps réel : connecté'
+    : (tempsReelCoupe ? 'Temps réel : coupé, nouvelle tentative… (actualisez la page si cela dure)' : 'Temps réel : connexion…'))
+}
+socket.on('connect', function () {
+  const reprise = tempsReelCoupe
+  tempsReelConnecte = true
+  tempsReelCoupe = false
+  if (reprise && $('#etat-temps-reel').length) {
+    // Rattrapage des saisies manquées
+    $.get(Routing.generate('maitre_phase2b'), function (html) {
+      const ongletActif = $('.nav-link.active[data-equipe]').data('equipe')
+      $('#maitre-body').html(html)
+      if (ongletActif) {
+        $('.nav-link[data-equipe="' + ongletActif + '"]').get(0)?.click()
+      }
+      afficherEtatTempsReel()
+    })
+  }
+  afficherEtatTempsReel()
+})
+socket.on('disconnect', function () {
+  tempsReelConnecte = false
+  tempsReelCoupe = true
+  afficherEtatTempsReel()
+})
+socket.on('connect_error', function () {
+  tempsReelConnecte = false
+  tempsReelCoupe = true
+  afficherEtatTempsReel()
+})
+$(function () {
+  if (!window.WWC_SOCKET || !window.WWC_SOCKET.url) {
+    $('#etat-temps-reel .texte').text('Temps réel non configuré : actualisez la page pour voir les saisies')
+  } else {
+    if (socket.connected) {
+      tempsReelConnecte = true
+    }
+    afficherEtatTempsReel()
+  }
+})
+
+// Étape 2B : bilan des saisies, à la demande du maître uniquement (rien n'est envoyé aux joueurs)
+$(document).on('click', '#btn-analyse-saisies', function () {
+  const $bouton = $(this)
+  const $panneau = $('#analyse-saisies')
+  $bouton.prop('disabled', true).text('Analyse en cours…')
+  $.ajax({
+    url: Routing.generate('maitre_analyse_saisies'),
+    success: function (html) {
+      $panneau.html(html).addClass('visible')
+      $panneau.get(0).scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+    error: function (xhr) {
+      $panneau.html('<p class="text-danger mb-0">Analyse impossible (code ' + xhr.status + ').</p>').addClass('visible')
+    },
+    complete: function () {
+      $bouton.prop('disabled', false).text('🔄 Relancer l\'analyse des saisies')
+    }
+  })
 })
 
 

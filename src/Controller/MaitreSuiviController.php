@@ -7,6 +7,7 @@ use App\Entity\Penalite;
 use App\Repository\EquipeRepository;
 use App\Repository\GameRepository;
 use App\Repository\PenaliteRepository;
+use App\Service\AnalyseSaisies;
 use App\Service\ExplicationPenalites;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,28 @@ class MaitreSuiviController extends AbstractMaitreController
     public function __construct(EquipeRepository $equipesRepository, GameRepository $gamesRepository, RequestStack $session)
     {
         parent::__construct($equipesRepository, $gamesRepository, $session->getSession());
+    }
+
+    /**
+     * Étape 2B : bilan des saisies en cours de chaque équipe, à la demande du maître (bouton).
+     * Rien n'est montré aux joueurs : ils doivent pouvoir se tromper.
+     */
+    #[Route(path: '/analyse-saisies', name: 'maitre_analyse_saisies', options: ['expose' => true])]
+    public function analyseSaisies(AnalyseSaisies $analyse): Response
+    {
+        if ($this->gameActif->getPhase() !== '2b') {
+            return new Response('<p class="text-muted mb-0">L\'analyse des saisies est disponible pendant l\'étape 2B.</p>');
+        }
+
+        $resultats = $analyse->analyser($this->gameActif, $this->equipes);
+
+        return $this->render('maitre/analyse-saisies.html.twig', [
+            'gameActif' => $this->gameActif,
+            'resultats' => $resultats,
+            'heure' => new \DateTimeImmutable(),
+            'nbPenalites' => count(array_filter($resultats, fn ($r) => $r['niveau'] === AnalyseSaisies::PENALITE)),
+            'coutTotal' => array_sum(array_column($resultats, 'coutEstime')),
+        ]);
     }
 
     #[Route(path: '/graphiques', name: 'maitre_graphiques')]

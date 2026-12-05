@@ -1,0 +1,89 @@
+{# Étape 2B : bilan des saisies en cours, réservé au maître (chargé par le bouton « Analyser les saisies »).
+   Rejoue les contrôles de la fin de mois sans rien enregistrer. Rien n'est envoyé aux joueurs. #}
+{% set styles = {
+    penalite: {icone: '⛔', classe: 'danger', libelle: 'Pénalité probable'},
+    attention: {icone: '⚠️', classe: 'warning', libelle: 'À surveiller'},
+    info: {icone: 'ℹ️', classe: 'info', libelle: 'Remarque'},
+    ok: {icone: '✅', classe: 'success', libelle: 'Rien à signaler'}
+} %}
+<div class="analyse-entete d-flex flex-wrap align-items-baseline justify-content-between mb-2">
+    <div>
+        <strong>Bilan des saisies à {{ heure|date('H:i:s', 'Europe/Paris') }}</strong>
+        <span class="text-muted">· {{ gameActif.periodeTexte }} · simulation de la fin de mois sur les saisies actuelles, rien n'est enregistré ni montré aux joueurs</span>
+    </div>
+    <div>
+        {% if nbPenalites > 0 %}
+            <span class="badge badge-danger">{{ nbPenalites }} équipe{{ nbPenalites > 1 ? 's' }} pénalisée{{ nbPenalites > 1 ? 's' }} si rien ne change</span>
+            <span class="badge badge-light">≈ {{ coutTotal|number_format(0, ',', ' ') }} € au total</span>
+        {% else %}
+            <span class="badge badge-success">Aucune pénalité en vue</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="analyse-equipes">
+    {% for r in resultats %}
+        {% set s = styles[r.niveau] %}
+        {% set nb = r.constats|length %}
+        <a href="#analyse-eq-{{ r.equipe.id }}" class="analyse-carte niveau-{{ r.niveau }}" style="border-top-color: {{ r.equipe.couleur|default('#868e96') }}">
+            <span class="nom">{{ r.equipe.nom }}</span>
+            <span class="statut">{{ s.icone }} {{ s.libelle }}</span>
+            <span class="chiffres">
+                {% if r.coutEstime > 0 %}≈ {{ r.coutEstime|number_format(0, ',', ' ') }} €{% elseif nb > 0 %}{{ nb }} remarque{{ nb > 1 ? 's' }}{% else %}&nbsp;{% endif %}
+            </span>
+        </a>
+    {% endfor %}
+</div>
+
+{% for r in resultats %}
+    {% set s = styles[r.niveau] %}
+    <div class="analyse-detail" id="analyse-eq-{{ r.equipe.id }}" style="border-left-color: {{ r.equipe.couleur|default('#868e96') }}">
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline">
+            <h5 class="mb-1">{{ s.icone }} {{ r.equipe.nom }}</h5>
+            <small class="text-muted">
+                {{ r.effectif.salaries }} salarié(s){% if r.effectif.embauches > 0 %} dont {{ r.effectif.embauches }} embauche(s){% endif %}
+                · {{ r.effectif.machines }} machine(s)
+                · {{ r.effectif.locaux ?? 'locaux ?' }}
+            </small>
+        </div>
+
+        {% if r.constats is empty %}
+            <p class="text-success mb-2">Saisies cohérentes : planning tenable, projets à rendre couverts, matériel et locaux suffisants.</p>
+        {% else %}
+            <ul class="analyse-constats">
+                {% for c in r.constats %}
+                    <li class="constat constat-{{ c.niveau }}">
+                        <span class="badge badge-{{ styles[c.niveau].classe }}">{{ c.theme }}</span>
+                        <strong>{{ c.titre }}</strong>
+                        {% if c.cout > 0 %}<span class="cout">≈ {{ c.cout|number_format(0, ',', ' ') }} €</span>{% endif %}
+                        <div class="explication">{{ c.detail }}</div>
+                    </li>
+                {% endfor %}
+                {% if r.coutEstime > 0 and gameActif.penaliteFreelance > 0 and r.constats|filter(c => c.niveau == 'penalite' and (c.theme == 'Planning' or c.theme == 'Projet à rendre'))|length > 0 %}
+                    <li class="constat constat-penalite text-muted small">Le coût estimé inclut le forfait d'intervention freelance de {{ gameActif.penaliteFreelance|number_format(0, ',', ' ') }} € (une fois par mois).</li>
+                {% endif %}
+            </ul>
+        {% endif %}
+
+        <table class="table table-sm analyse-capacite mb-0">
+            <thead>
+            <tr>
+                <th>Rôle</th>
+                <th title="(salariés × jours du mois) + jours de freelance − tâches récurrentes">Disponible</th>
+                <th>Planifié</th>
+                <th>Solde</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for role in r.roles %}
+                <tr>
+                    <td>{{ role.libelle }}</td>
+                    <td>{{ role.dispo }} j <small class="text-muted">({{ role.cdd }} sal.{% if role.freelance %} + {{ role.freelance }} j free{% endif %}{% if role.recurrent %} − {{ role.recurrent }} j réc.{% endif %})</small></td>
+                    <td>{{ role.prevu }} j</td>
+                    <td class="{{ role.solde < 0 ? 'text-danger font-weight-bold' : (role.solde >= gameActif.nbJourMois ? 'text-info' : 'text-success') }}">{{ role.solde > 0 ? '+' }}{{ role.solde }} j</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endfor %}
