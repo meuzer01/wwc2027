@@ -146,8 +146,21 @@ function afficherDecision ($groupe, valeur) {
   })
 }
 
+// Bas du tableau de l'étape 2A : nombre de projets attribués à chaque équipe
+// (une équipe à 0 est surlignée : aide à équilibrer les attributions)
+function majCompteursAttribution () {
+  $('.compteur-attribution').each(function () {
+    const equipe = $(this).data('equipe')
+    const n = $('.valideproposition[data-equipe="' + equipe + '"][value="V"]:checked').length
+    $(this).text(n === 0 ? 'aucun' : n).toggleClass('zero', n === 0)
+  })
+}
+$(majCompteursAttribution)
+
 $(document).on('change', '.valideproposition', function () {
+  majCompteursAttribution()
   const $input = $(this)
+  $input.closest('td.cellule').toggleClass('attribue', $input.val() === 'V')
   const $groupe = $input.closest('.groupe-decision')
   const $etat = $groupe.siblings('.etat-enregistrement')
   const valeur = $input.val()

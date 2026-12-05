@@ -285,6 +285,7 @@ class MaitreController extends AbstractMaitreController
 
         return $this->render('maitre/phase2a.html.twig', [
             'analyse' => $analyse,
+            'equipes' => $this->equipes,
             'roles' => $rolesRepository->findBy(['game' => $gameId]),
             'seuilTresAuDessus' => AnalysePropositions::SEUIL_TRES_AU_DESSUS,
         ]);

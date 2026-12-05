@@ -1,132 +1,145 @@
 {# Étape 2A : le maître attribue (ou non) chaque projet aux équipes qui ont répondu.
+   Tableau offres (lignes) × équipes (colonnes) pour une vue d'ensemble : on voit d'un coup d'œil
+   le moins-disant de chaque offre et les équipes qui n'ont encore rien, pour équilibrer.
+   Le détail (charge par rôle, jours estimés, marge…) est dans les bulles (survol ou clic).
    Données préparées par App\Service\AnalysePropositions. #}
 <style>
-    .decision-offre .rang-1 td { background: #1e7e34; color: #fff; }
-    .decision-offre .rang-1 td .text-muted { color: rgba(255, 255, 255, .8) !important; }
-    .decision-offre .rang-2 td { background: #c3e6cb; }
-    /* La colonne Décision reste sur fond blanc : boutons lisibles quelle que soit la couleur de la ligne */
-    .decision-offre tr td.decision { background: #fff !important; color: inherit; }
-    .decision-offre .badge { font-size: .8rem; font-weight: 500; margin: 0 .25rem .25rem 0; white-space: normal; text-align: left; }
-    .decision-offre .prix { font-size: 1.15rem; font-weight: 600; white-space: nowrap; }
-    .decision-offre .rang { font-weight: 700; white-space: nowrap; }
-    .decision-offre td { vertical-align: middle; }
-    .decision-legende .badge { font-size: .8rem; font-weight: 500; }
-    .decision-legende .pastille { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; vertical-align: middle; }
+    .matrice-2a { font-size: .95rem; }
+    .matrice-2a th, .matrice-2a td { vertical-align: middle; text-align: center; border-color: #dee2e6; }
+    .matrice-2a thead th { white-space: nowrap; background: #f8f9fa; position: sticky; top: 0; z-index: 2; }
+    .matrice-2a .col-offre { text-align: left; min-width: 13rem; position: sticky; left: 0; background: #fff; z-index: 1; }
+    .matrice-2a thead .col-offre { z-index: 3; background: #f8f9fa; }
+    .matrice-2a .col-offre .titre { font-weight: 600; }
+    .matrice-2a .col-offre .info { font-size: .8rem; color: #6c757d; }
+    .matrice-2a .cellule { min-width: 9.5rem; padding: .45rem .4rem; }
+    .matrice-2a .rang-1 { background: #1e7e34; color: #fff; }
+    .matrice-2a .rang-2 { background: #c3e6cb; }
+    /* Projet attribué : cadre doré, visible d'un coup d'œil sur tout le tableau */
+    .matrice-2a .cellule.attribue { box-shadow: inset 0 0 0 4px #f59f00; }
+    .matrice-2a .decline { color: #adb5bd; background: #fafafa; font-size: .85rem; }
+    .matrice-2a .prix { font-size: 1.1rem; font-weight: 700; white-space: nowrap; cursor: help; border-bottom: 1px dotted currentColor; }
+    .matrice-2a .indic { margin: .2rem 0 .3rem; min-height: 1.1rem; }
+    .matrice-2a .indic .badge { font-size: .72rem; font-weight: 600; }
+    .matrice-2a .groupe-decision .btn { padding: .1rem .45rem; font-size: .78rem; }
+    .matrice-2a .etat-enregistrement { font-size: .7rem; min-height: .9rem; }
+    .matrice-2a .rang-1 .etat-enregistrement { color: rgba(255,255,255,.85) !important; }
+    .matrice-2a tfoot td { font-weight: 600; background: #f8f9fa; }
+    .matrice-2a tfoot .zero { background: #fff3bf; color: #5c3c00; }
+    .legende-2a { font-size: .85rem; color: #6c757d; }
+    .legende-2a .pastille { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; vertical-align: middle; }
+    .legende-2a .badge { font-size: .75rem; }
+    .tooltip-inner { max-width: 22rem; text-align: left; }
 </style>
 
-<div class="decision-legende small text-muted mb-3">
+<div class="legende-2a mb-2">
     <span class="pastille" style="background:#1e7e34"></span> moins-disant
-    &nbsp; <span class="pastille" style="background:#c3e6cb"></span> deuxième moins-disant
-    &nbsp;·&nbsp; <span class="badge badge-warning">Au-dessus de la fourchette</span>
-    <span class="badge badge-danger">Très au-dessus</span> (plus de {{ ((seuilTresAuDessus - 1) * 100)|round }} % au-dessus du prix max)
-    &nbsp;·&nbsp; <span class="badge badge-danger">Sous le coût de production</span> : le prix ne couvre pas le coût des salariés de l'équipe (vente à perte)
+    &nbsp; <span class="pastille" style="background:#c3e6cb"></span> deuxième
+    &nbsp;·&nbsp; <span class="badge badge-warning">+6 %</span> au-dessus de la fourchette
+    &nbsp;<span class="badge badge-danger">+30 %</span> très au-dessus (plus de {{ ((seuilTresAuDessus - 1) * 100)|round }} %)
+    &nbsp;<span class="badge badge-info">sous</span> sous la fourchette
+    &nbsp;·&nbsp; <span class="badge badge-danger">⛔ à perte</span> prix sous le coût des salariés de l'équipe
+    &nbsp;·&nbsp; <span class="pastille" style="box-shadow: inset 0 0 0 3px #f59f00"></span> projet attribué
+    &nbsp;·&nbsp; survoler ou cliquer un prix ou une offre pour le détail
 </div>
 
-{% for a in analyse %}
-    {% set offre = a.offre %}
-    <div class="card mb-4 decision-offre">
-        <div class="card-header">
-            <div class="d-flex flex-wrap justify-content-between align-items-baseline">
-                <h5 class="mb-1">
-                    {% if offre.fichier %}
-                        <a href="{{ asset('documents/' ~ offre.fichier) }}" target="_blank" rel="noopener">{{ offre.titre }}</a>
-                    {% else %}
-                        {{ offre.titre }}
-                    {% endif %}
-                    {% if offre.typeprojet %}<small class="text-muted">· {{ offre.typeprojet.libelle }}</small>{% endif %}
-                </h5>
-                <div>
-                    <strong>Fourchette : {{ offre.prixmin|number_format(0, ',', ' ') }} € – {{ offre.prixmax|number_format(0, ',', ' ') }} €</strong>
-                    <span class="text-muted">· durée {{ offre.deadline }} mois</span>
-                </div>
-            </div>
-            <div class="small text-muted">
-                Charge : <strong>{{ a.totalJours }} jours</strong>
-                ({% for role in roles %}{{ role.libelle }} {{ a.joursNecessaires[role.id] ?? 0 }} j{% if not loop.last %} · {% endif %}{% endfor %})
-                &nbsp;·&nbsp; Coût de production : <strong>{{ a.coutSalarie|number_format(0, ',', ' ') }} €</strong> avec les salariés de l'équipe,
-                {{ a.coutFreelance|number_format(0, ',', ' ') }} € entièrement en freelances
-            </div>
-        </div>
-
-        <div class="card-body p-0">
-            {% if a.reponses is empty %}
-                <p class="m-3 text-muted">Aucune équipe n'a répondu à cette offre.</p>
-            {% else %}
-                <table class="table mb-0">
-                    <thead>
-                    <tr>
-                        <th style="width:4rem">Rang</th>
-                        <th>Équipe</th>
-                        <th style="width:9rem">Prix proposé</th>
-                        <th>Indications</th>
-                        <th style="width:14rem">Décision</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {% for r in a.reponses %}
-                        {% set p = r.proposition %}
-                        <tr class="{% if r.rang == 1 %}rang-1{% elseif r.rang == 2 %}rang-2{% endif %}">
-                            <td class="rang">{{ r.rang ? r.rang ~ (r.rang == 1 ? 'er' : 'e') : '—' }}</td>
-                            <td>{{ r.equipe.nom }}</td>
-                            <td class="prix">{{ r.prixSaisi ? r.prix|number_format(0, ',', ' ') ~ ' €' : '—' }}</td>
-                            <td>
-                                {# Position du prix dans la fourchette #}
-                                {% if r.fourchette == 'non_saisi' %}
-                                    <span class="badge badge-secondary">Prix non saisi</span>
-                                {% elseif r.fourchette == 'tres_au_dessus' %}
-                                    <span class="badge badge-danger">⚠ Très au-dessus de la fourchette (+{{ ((r.prix / offre.prixmax - 1) * 100)|round }} %)</span>
-                                {% elseif r.fourchette == 'au_dessus' %}
-                                    <span class="badge badge-warning">⚠ Au-dessus de la fourchette (+{{ ((r.prix / offre.prixmax - 1) * 100)|round }} %)</span>
-                                {% elseif r.fourchette == 'en_dessous' %}
-                                    <span class="badge badge-info">Sous la fourchette</span>
-                                {% else %}
-                                    <span class="badge badge-light">✓ Dans la fourchette</span>
-                                {% endif %}
-
-                                {# Rentabilité pour l'équipe #}
-                                {% if r.aPerte %}
-                                    <span class="badge badge-danger">⛔ Sous le coût de production ({{ r.marge|number_format(0, ',', ' ') }} €)</span>
-                                {% endif %}
-
-                                {# Compréhension du projet par l'équipe #}
-                                {% if r.typeErrone %}
-                                    <span class="badge badge-warning">Type choisi : {{ r.typeChoisi.libelle }}</span>
-                                {% elseif r.typeChoisi is null %}
-                                    <span class="badge badge-secondary">Type non choisi</span>
-                                {% endif %}
-                                <div class="small text-muted">
-                                    Jours estimés par l'équipe : {{ r.joursEstimes }} / {{ a.totalJours }} nécessaires
-                                    {% if r.marge is not null and not r.aPerte %} · marge sur coût salarié : {{ r.marge|number_format(0, ',', ' ') }} €{% endif %}
-                                </div>
-                                <div class="small etat-enregistrement"></div>
-                            </td>
-                            <td class="decision">
-                                <div class="btn-group groupe-decision" role="group">
-                                    <label class="btn btn-sm mb-0 {{ p.etatProposition == 'V' ? 'btn-success' : 'btn-outline-success bg-white' }}">
-                                        <input class="valideproposition sr-only" name="etat_{{ p.id }}" data-proposition="{{ p.id }}"
-                                               type="radio" value="V" autocomplete="off" {% if p.etatProposition == 'V' %}checked{% endif %}>
-                                        Attribuer
-                                    </label>
-                                    <label class="btn btn-sm mb-0 {{ p.etatProposition == 'R' ? 'btn-danger' : 'btn-outline-danger bg-white' }}">
-                                        <input class="valideproposition sr-only" name="etat_{{ p.id }}" data-proposition="{{ p.id }}"
-                                               type="radio" value="R" autocomplete="off" {% if p.etatProposition == 'R' %}checked{% endif %}>
-                                        Refuser
-                                    </label>
-                                </div>
-                                <div class="small etat-enregistrement"></div>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            {% endif %}
-            {% if a.declinees is not empty %}
-                <p class="small text-muted mb-2 mx-3 mt-2">
-                    N'ont pas répondu : {% for e in a.declinees %}{{ e.nom }}{% if not loop.last %}, {% endif %}{% endfor %}
-                </p>
-            {% endif %}
-        </div>
-    </div>
-{% else %}
+{% if analyse is empty %}
     <p class="text-muted">Aucune offre visible ce mois-ci.</p>
-{% endfor %}
+{% else %}
+<div class="table-responsive" style="max-height: 75vh">
+    <table class="table table-bordered table-sm mb-0 matrice-2a">
+        <thead>
+        <tr>
+            <th class="col-offre">Offre</th>
+            {% for equipe in equipes %}
+                <th style="border-top: 4px solid {{ equipe.couleur|default('#868e96') }}">{{ equipe.nom }}</th>
+            {% endfor %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for a in analyse %}
+            {% set offre = a.offre %}
+            {% set reponsesParEquipe = {} %}
+            {% for r in a.reponses %}{% set reponsesParEquipe = reponsesParEquipe|merge({('e' ~ r.equipe.id): r}) %}{% endfor %}
+
+            {# Bulle de l'offre : charge par rôle et coût de production #}
+            {% set bulleOffre %}
+                <strong>{{ offre.titre }}</strong>{% if offre.typeprojet %} · {{ offre.typeprojet.libelle }}{% endif %}<br>
+                Fourchette : {{ offre.prixmin|number_format(0, ',', ' ') }} € – {{ offre.prixmax|number_format(0, ',', ' ') }} € · {{ offre.deadline }} mois<br>
+                Charge : <strong>{{ a.totalJours }} jours</strong>
+                {% for role in roles %}<br>· {{ role.libelle }} : {{ a.joursNecessaires[role.id] ?? 0 }} j{% endfor %}
+                <br>Coût de production : {{ a.coutSalarie|number_format(0, ',', ' ') }} € avec les salariés,
+                {{ a.coutFreelance|number_format(0, ',', ' ') }} € en freelances
+            {% endset %}
+            <tr>
+                <th class="col-offre">
+                    <span class="titre" tabindex="0" data-toggle="tooltip" data-html="true" data-placement="right" title="{{ bulleOffre }}">
+                        {% if offre.fichier %}
+                            <a href="{{ asset('documents/' ~ offre.fichier) }}" target="_blank" rel="noopener">{{ offre.titre }}</a>
+                        {% else %}{{ offre.titre }}{% endif %}
+                    </span>
+                    <div class="info">{{ offre.prixmin|number_format(0, ',', ' ') }} – {{ offre.prixmax|number_format(0, ',', ' ') }} € · {{ offre.deadline }} mois · {{ a.totalJours }} j</div>
+                </th>
+
+                {% for equipe in equipes %}
+                    {% set r = reponsesParEquipe['e' ~ equipe.id] ?? null %}
+                    {% if r is null %}
+                        <td class="decline">—</td>
+                    {% else %}
+                        {% set p = r.proposition %}
+                        {% set ecart = (r.prixSaisi and offre.prixmax > 0) ? ((r.prix / offre.prixmax - 1) * 100)|round : 0 %}
+                        {% set bulle %}
+                            <strong>{{ equipe.nom }}</strong> · {{ r.prixSaisi ? r.prix|number_format(0, ',', ' ') ~ ' €' : 'prix non saisi' }}
+                            {% if r.rang %} ({{ r.rang }}{{ r.rang == 1 ? 'er' : 'e' }} moins-disant){% endif %}<br>
+                            {% if r.fourchette == 'dans' %}✓ Dans la fourchette
+                            {% elseif r.fourchette == 'au_dessus' or r.fourchette == 'tres_au_dessus' %}⚠ {{ ecart }} % au-dessus du prix max
+                            {% elseif r.fourchette == 'en_dessous' %}Sous la fourchette
+                            {% else %}Prix non saisi{% endif %}<br>
+                            {% if r.marge is not null %}{{ r.aPerte ? '⛔ Vente à perte' : 'Marge sur coût salarié' }} : {{ r.marge|number_format(0, ',', ' ') }} €<br>{% endif %}
+                            Jours estimés par l'équipe : {{ r.joursEstimes }} / {{ a.totalJours }} nécessaires
+                            {% for u in p.utiliseRoles %}<br>· {{ u.role.libelle }} : {{ u.nbestime }} j (nécessaires : {{ a.joursNecessaires[u.role.id] ?? 0 }})
+                            {% endfor %}
+                            <br>{% if r.typeErrone %}Type choisi : {{ r.typeChoisi.libelle }} (attendu : {{ offre.typeprojet.libelle }})
+                            {% elseif r.typeChoisi is null %}Type de projet non choisi
+                            {% else %}✓ Bon type de projet{% endif %}
+                        {% endset %}
+                        <td class="cellule {% if r.rang == 1 %}rang-1{% elseif r.rang == 2 %}rang-2{% endif %} {{ p.etatProposition == 'V' ? 'attribue' }}">
+                            <span class="prix" tabindex="0" data-toggle="tooltip" data-html="true" title="{{ bulle }}">
+                                {{ r.prixSaisi ? r.prix|number_format(0, ',', ' ') ~ ' €' : '—' }}
+                            </span>
+                            <div class="indic">
+                                {% if r.fourchette == 'tres_au_dessus' %}<span class="badge badge-danger">+{{ ecart }} %</span>
+                                {% elseif r.fourchette == 'au_dessus' %}<span class="badge badge-warning">+{{ ecart }} %</span>
+                                {% elseif r.fourchette == 'en_dessous' %}<span class="badge badge-info">sous</span>
+                                {% elseif r.fourchette == 'non_saisi' %}<span class="badge badge-secondary">sans prix</span>{% endif %}
+                                {% if r.aPerte %}<span class="badge badge-danger">⛔ à perte</span>{% endif %}
+                            </div>
+                            <div class="btn-group groupe-decision" role="group" aria-label="Décision pour {{ equipe.nom }}">
+                                <label class="btn mb-0 {{ p.etatProposition == 'V' ? 'btn-success' : 'btn-outline-success bg-white' }}" title="Attribuer le projet à {{ equipe.nom }}">
+                                    <input class="valideproposition sr-only" name="etat_{{ p.id }}" data-proposition="{{ p.id }}" data-equipe="{{ equipe.id }}"
+                                           type="radio" value="V" autocomplete="off" {% if p.etatProposition == 'V' %}checked{% endif %}>
+                                    Attribuer
+                                </label>
+                                <label class="btn mb-0 {{ p.etatProposition == 'R' ? 'btn-danger' : 'btn-outline-danger bg-white' }}" title="Refuser">
+                                    <input class="valideproposition sr-only" name="etat_{{ p.id }}" data-proposition="{{ p.id }}" data-equipe="{{ equipe.id }}"
+                                           type="radio" value="R" autocomplete="off" {% if p.etatProposition == 'R' %}checked{% endif %}>
+                                    Refuser
+                                </label>
+                            </div>
+                            <div class="etat-enregistrement text-muted"></div>
+                        </td>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+        <tr>
+            <td class="col-offre text-left">Projets attribués ce mois</td>
+            {% for equipe in equipes %}
+                <td class="compteur-attribution" data-equipe="{{ equipe.id }}">…</td>
+            {% endfor %}
+        </tr>
+        </tfoot>
+    </table>
+</div>
+{% endif %}
